@@ -1,0 +1,276 @@
+# CLAUDE.md — 발화 평가 파이프라인 (speech-assess)
+
+> 이 문서는 설계 대화 전체를 응축한 **단일 진실 공급원(SSOT)**이다.
+> Claude Code는 구현 전 이 문서를 읽고, 여기 정의된 계약을 위반하는 코드를 작성하지 않는다.
+> 충돌 발생 시: 이 문서 > 코드 주석 > 임기응변.
+
+---
+
+## 0. 프로젝트 한 줄 요약
+
+발화 오디오를 받아 **억양·자신감·유창성·내용 적합성**을 평가하는 파이프라인.
+3단계 목표(영어 일반 → 영어 면접 → 한국어 면접)에서 **모델·언어를 갈아끼워도
+골격이 재사용되도록** 언어 중립 IR을 허리로 하는 모듈 구조를 채택한다.
+
+## 1. 목표와 구인(construct) 분석 — 왜 이렇게 설계했는가
+
+| 단계 | 대상 | 측정 구인 | 정답 라벨 | 비고 |
+|---|---|---|---|---|
+| 1차 | 영어 일반 (OPIc IL→IH) | L2 언어 능력 | **풍부** (S&I Corpus 2025) | 가장 두껍게 |
+| 2차 | 영어 면접 | 능력+수행 | 거의 없음 | **얇게** — 구인 전환 리허설 |
+| 3차 | 한국어 면접 (최종) | **수행만** (전달+내용) | 없음 → 자체 제작 | 화자는 L1 모국어 화자 |
+
+핵심 판단 3개:
+1. **IL→IH는 발음이 아니라 담화 문제** (문장→문단, 현재→3시제, 회피→복잡화 대처).
+   따라서 1차 지표는 담화·유창성 중심. 발음 지표는 최소한만.
+2. **3차의 사용자는 모국어 화자** → 발음/문법/GOP 지표는 변별력 0, 폐기 대상.
+   새 지표 추가 시 항상 "모국어 화자에게도 변별력 있나?"를 심사.
+3. 1차의 진짜 산출물은 영어 점수기가 아니라 **골격 + 캘리브레이션 방법론**
+   (라벨이 존재하는 유일한 환경에서 "사람 평가와 상관 r=?"을 말하는 능력).
+
+이월 자산: 파이프라인 골격·IR·유창성 모듈·내용 모듈 코드·보정 방법론 (100%).
+교체 자산: 정렬 모델, units 어댑터, 운율 구현(en ToBI ↔ K-ToBI), 루브릭 yaml.
+폐기 자산: 발음·문법 오류 지표(3차에서).
+
+## 2. 아키텍처
+
+```
+과제 생성기 → [캡처] → 정렬 계층(WhisperX) → IR(v1.0, 불변)
+  → 병렬 추출기 {유창성 | 운율 | 담화 | 내용(LLM)}
+  → 채점 체인 [①유효성 게이트 → ②소점수 → ③차원 → ④보정 → ⑤리포트]
+```
+
+- 모래시계 구조: 생산자(정렬)와 소비자(추출기)는 **IR을 통해서만** 통신
+- 루브릭은 코드가 아니라 데이터(YAML): opic_ih_v1 / intv_en_v1 / intv_ko_ncs_v1
+- 보정(Calibrator)은 `provenance` 의무: 모든 점수는 보정 여부·근거를 표시
+
+## 3. IR 명세 v1.0 (요약 — 전문은 IR-spec-v1.0.md)
+
+분석 단위 = 응답 1건. 생성 후 **불변(R1)**. 스키마 변경 = 설계 실패 신호(R2).
+IR 1건 + 오디오만으로 채점 전체 재현 가능(R3: 자기 완결성).
+
+```json
+{
+  "ir_version": "1.0", "response_id": "r_0293", "lang": "en-US",
+  "prompt":  {"id","text","task_type","target_level"},
+  "audio":   {"path","sha256","duration_sec","sr","snr_db","clipping_ratio"},
+  "asr":     {"engine","align","mean_conf"},
+  "tokens":  [{"i","text","t0","t1","conf","is_filler"}],
+  "pauses":  [{"t0","t1","dur","loc"}],
+  "frames":  {"step":0.01,"store":"sidecar","path":"frames/r_0293.npz",
+              "sha256","arrays":["f0_hz","voiced","intensity_db"]},
+  "units_adapter": "as_unit_en_v0",
+  "units":   [{"id","type","t0","t1","token_range","clauses","tense"}],
+  "speaker_ref": {"f0_median_hz","f0_iqr_st","src"}
+}
+```
+
+- **frames는 사이드카 npz** (확정). voiced 마스크 필수.
+- **units는 언어 어댑터의 유일한 기입 지점**. 1차 = `as_unit_en` 규칙 기반 (§5.2).
+- 필드 추가 심사 2질문: ①소비자 2+가 쓰나? ②각자 계산하면 어긋나나? 둘 다 No면 추출기 내부로.
+- 넣지 않는 것: jitter/shimmer/HNR(운율 내부), 점수·등급(IR은 관측, 점수는 해석).
+- 생성 순서: 캡처 → ASR+정렬 → frames(Parselmouth)→npz → units 어댑터
+  → pauses.loc → speaker_ref → sha256 → freeze.
+- 캐시 키: sha256(audio)+ir_version+asr.engine+align+units_adapter.
+- speaker_ref 콜드스타트: 첫 세션은 self_session, 10세션 후 rolling_10_sessions.
+
+## 4. 모듈 계약
+
+### 4.1 Extractor
+
+```python
+class Extractor(Protocol):
+    name: str            # "fluency.temporal"
+    requires: set[str]   # {"tokens","pauses"}; 원파형 필요시 "audio" 명시
+    lang_scope: str      # "*" | "en" | "ko"
+    def extract(self, ir: IR) -> dict[str, float]: ...
+```
+
+- 반환은 네임스페이스 평평한 float만 (`fluency.mlr_sec`). 중첩 금지 — 보정기가 고정 길이 벡터를 요구.
+- 의존성 미충족 → **명시적 실패**. 조용한 0 반환은 최우선 금지사항.
+- IR-only 추출기(이식성 高, 오디오 없이 테스트 가능) 우선. audio 추출기는 최소.
+
+### 4.2 units 어댑터 `as_unit_en` v0 (규칙 기반, 확정)
+
+1. 후보 경계: 쉼 ≥ 0.5s; 등위 접속사(and/but/so/then/because) 직전 쉼 ≥ 0.25s.
+2. spaCy(en_core_web_trf 권장) 의존 구문 분석으로 finite clause 계산
+   (ROOT + finite advcl/ccomp/relcl/conj).
+3. finite 동사 없는 조각은 직전 유닛에 병합. 예외: 양쪽 쉼 ≥ 0.5s 고립 조각은 독립 인정.
+4. tense = spaCy morph Tense + will/be going to 규칙 → {past,present,future} 집합.
+5. 필러 토큰은 절 계산·접속사 판정에서 제외.
+- 검증: S&I 수동 전사 서브셋(~55h) 경계와 F1 측정. F1<0.7이면 임계값 그리드 탐색.
+- 알려진 한계: 무쉼 연결절 과소분할 → 유닛 길이 지표 과대평가 가능성을 리포트에 감안.
+
+### 4.3 LLM 백엔드 (신규 확정 — API/로컬 교체형)
+
+```python
+class LLMBackend(Protocol):
+    name: str  # "api.anthropic" | "local.exaone-3.5-7.8b-q4"
+    def complete(self, system: str, user: str,
+                 schema: dict | None = None, temperature: float = 0.0) -> str: ...
+```
+
+```yaml
+# configs/pipeline.yaml
+llm:
+  backend: api              # api | local — 기본은 api (판정 일관성 우선, IR-spec §9와 일치)
+  api:
+    provider: anthropic
+  local:
+    model: exaone-3.5-7.8b-instruct   # 폴백: exaone-3.5-2.4b
+    quant: q4                          # 4bit ≈ 5GB VRAM
+    runtime: ollama                    # 또는 transformers+bnb
+    # 실험/오프라인 용도. VRAM·비용 트레이드오프 확인 후 기본값 전환 검토 가능
+```
+
+소비자: ①내용 judge(주 용도) ②units LLM 분할기(v1 옵션, 규칙 기반의 후속 대안) ③리포트 문장 생성(옵션).
+
+**규칙 (전부 강제):**
+- temperature=0, JSON 스키마 강제, 파싱 실패 → 명시적 오류(조용한 0 금지)
+- 로컬 소형 모델일 때 self-consistency: 동일 입력 3회 채점 → 중앙값 채택
+- 모든 judge 결과에 `judge_backend` 기록 → 리포트 provenance로 전파
+- **보정은 backend별로 유효**: judge A로 학습한 앵커·회귀는 judge B로 이월 금지.
+  백엔드 교체 시 calibrator를 identity로 강등하고 재보정.
+- VRAM 예산: ASR large-v3 fp16(~5GB) + EXAONE 7.8B q4(~5-6GB) 동시 상주 가능(16GB).
+  부족 시 2.4B 폴백 또는 단계 순차 실행.
+- 라이선스: EXAONE은 상업적 사용 제한 라이선스. 개인·연구용은 가능. 상업화 시 재검토 필수.
+
+### 4.4 루브릭 (YAML, 데이터)
+
+```yaml
+rubric_id: opic_ih_v1
+lang: en
+dimensions:
+  - id: discourse_range
+    weight: 0.35
+    features:
+      - {name: discourse.clauses_per_unit, dir: up, lo: 1.0, hi: 2.4}
+      - {name: discourse.tense_coverage,   dir: up, lo: 0.33, hi: 1.0}
+  - id: fluency
+    weight: 0.30
+    features:
+      - {name: fluency.mlr_sec,        dir: up,   lo: 2.0, hi: 7.0}
+      - {name: fluency.filler_per_min, dir: down, lo: 2.0, hi: 14.0}
+  - id: content
+    weight: 0.35
+    judge: {prompt_ref: rubrics/prompts/opic_content.md,
+            criteria: [task_completion, elaboration, coherence]}
+validity: {min_duration_sec: 20, min_tokens: 30, min_asr_conf: 0.65}
+```
+
+- 특징 유형은 두 가지뿐: 앵커 수치형(결정론) + judge형(LLM).
+- **현재 lo/hi 값은 추측이다.** S&I 점수대 분포의 백분위로 교체하는 것이 M6의 목적.
+- 앵커는 회귀 보정의 자리를 잡아두는 placeholder.
+
+### 4.5 채점 체인
+
+```
+① 유효성 게이트  ir → PASS | DEGRADED | FAIL   # FAIL이면 점수 없이 진단만
+② 소점수        clamp((x-lo)/(hi-lo),0,1); dir=down이면 1-x
+③ 차원 점수      소점수 가중 평균
+④ 보정          Calibrator.apply(dims, ir)
+⑤ 리포트        dims' + provenance(보정 여부, judge_backend, 모델 버전)
+```
+
+```python
+class Calibrator(Protocol):
+    def apply(self, dims: dict[str,float], ir: IR) -> dict[str,float]: ...
+    def provenance(self) -> str   # "identity" | "ridge@si2025-dev,n=940,r=0.71"
+```
+
+기본값 Identity. 라벨 확보 전 회귀 구현 금지.
+
+## 5. 저장소 구조
+
+```
+speech-assess/
+├── CLAUDE.md                  # 본 문서
+├── HANDOFF.md                 # 세션 간 인계 상태 보고 (계약 아님, 충돌 시 본 문서 우선)
+├── docs/IR-spec-v1.0.md
+├── .env                        # API 키 실값 (gitignore, 사용자가 채워 넣음)
+├── .env.example                 # .env 템플릿 (git 추적)
+├── configs/
+│   ├── pipeline.yaml          # llm backend, 쉼 임계값 등
+│   ├── fillers.en.yaml  fillers.ko.yaml
+│   ├── prompts/baseline_v0.yaml  # 베이스라인 녹음 10문항 (M5 과제 생성기 전반부로 재사용)
+│   └── rubrics/ opic_ih_v1.yaml  prompts/opic_content.md
+├── src/
+│   ├── align/                 # WhisperX 래퍼 → IR 생성기 (§3 생성 순서)
+│   ├── ir/                    # 스키마(pydantic), 검증, freeze, 캐시
+│   ├── adapters/units/        # as_unit_en.py (규칙) / llm_segmenter.py (v1)
+│   ├── extractors/            # fluency.py prosody.py discourse.py content.py
+│   ├── llm/                   # backend.py api_anthropic.py local_exaone.py
+│   ├── scoring/               # gate.py subscore.py aggregate.py calibrate.py
+│   └── report/
+├── scripts/                   # smoke_test.py si_anchor_table.py check_baseline.py record_baseline.*
+├── tests/                     # fixture IR json으로 오디오 없이 테스트
+└── data/                      # audio/ ir/ frames/ baseline/  (gitignore)
+    └── baseline/baseline_2026-09-04/  # ★동결(chmod a-w). 재현 불가 자산 — 수정 시 복사본 사용
+```
+
+## 6. 환경 (확정)
+
+- HW: RTX 4060 Ti 16GB VRAM, 호스트 32GB DDR5 — **단, WSL2 게스트에는 기본 15GB만 할당됨**
+  (2026-09-04 확인). 모델 로딩이 빠듯하면 Windows `.wslconfig`에 `memory=24GB` 지정 필요.
+- 실행 환경: WSL2 Ubuntu, python 3.12 venv (uv 관리). conda base(3.14)는 ASR 스택 휠이 없어 사용 안 함.
+  SANDI 워크스페이스의 conda 환경(`sandi-all` 3.10 / `sandi-dd` 3.8)과는 분리 — 코퍼스는 읽기 전용으로만 참조.
+- ASR: WhisperX (faster-whisper 백엔드) large-v3 float16, 배치 8~16
+- 음향: Parselmouth(Praat). 고도화 시 openSMILE eGeMAPS
+- **CUDA 12 + cuDNN 9 조합을 lock 파일로 초기 고정** (faster-whisper 최다 장애 원인)
+- 내용 judge: **기본 API(Claude)**, 옵션 local EXAONE 3.5 7.8B q4 (오프라인/비용 실험용;
+  16GB 양자화 모델은 채점 일관성 부족 우려 — IR-spec §9)
+
+## 7. 마일스톤 (Claude Code 작업 순서)
+
+- **M0** 환경: venv/uv + lock, `scripts/smoke_test.py` — 샘플 wav → 단어 타임스탬프 + F0 출력
+- **M1** IR: pydantic 스키마, 생성기(§3 순서), npz 사이드카, sha256 캐시, fixture 3건
+- **M2** 유창성 추출기 (IR-only): mlr_sec, filler_per_min, pause_rate, articulation_rate + 단위 테스트
+- **M3** LLM 백엔드 모듈: Protocol + api/local 구현 + self-consistency + judge_backend 기록
+- **M4** 담화 추출기 + as_unit_en (clauses_per_unit, tense_coverage)
+        — opic_ih_v1 루브릭의 discourse 차원이 여기서 채워짐 (M5보다 먼저 필요, §10 결정 로그 참고)
+- **M5** 과제 생성기 v0(IH 겨냥 문항 20개 yaml) + 유효성 게이트 + 규칙 채점 체인(identity)
+        → **CLI 연습 루프 완성** (녹음→채점→피드백 1사이클, opic_ih_v1 전체 차원 사용 가능)
+- **M6** S&I 인제스트 → `si_anchor_table.py` (점수대 분포 → 루브릭 lo/hi 갱신) + units F1 검증
+- **M7** 운율 추출기 (F0 범위, 하강 종결 비율, 강도) — speaker_ref 정규화 적용
+- **M8** ridge Calibrator (S&I 라벨) + 리포트 UI
+
+각 마일스톤 완료 조건: 테스트 통과 + CLAUDE.md 결정 로그 갱신.
+
+## 8. 금지사항 (anti-goals)
+
+1. IR 필드 무단 추가 금지 — §3의 2질문 심사 없이 넣지 않는다
+2. 조용한 0 금지 — 의존성 미충족·파싱 실패는 반드시 명시적 오류
+3. 라벨 없는 회귀 보정 금지 — M6 전 Calibrator는 identity 고정
+4. 발음·문법 오류 지표 과투자 금지 — 3차에서 폐기됨
+5. judge 백엔드 교체 시 기존 보정 이월 금지
+6. IR 생성 후 수정 금지 (불변성 R1)
+7. `ir_version` 상승은 설계 재검토 후에만
+
+## 9. 사람(사용자)이 할 일 — 코드 밖 작업
+
+- [x] ~~S&I Corpus 2025 비상업 라이선스 신청~~ — 불필요, 코퍼스가 이미 로컬에 있음
+      (`~/sandi_workspace/`, 2026-09-04 확인)
+- [x] **베이스라인 녹음** (2026-09-04 완료·동결): IH형 문항 10개, `data/baseline/baseline_2026-09-04/`
+      — 다시 못 만드는 before 데이터. 검수 결과·주의사항은 `HANDOFF.md` §1 참조
+- [ ] M5 완료 후 매일 연습 루프 사용 시작
+- [ ] M8 이후 OPIc 재응시로 개인 성공 기준(IH) 검증
+
+## 10. 결정 로그
+
+| 날짜 | 결정 | 근거 |
+|---|---|---|
+| 2026-09-01 | ASR = Whisper large-v3, 정렬 = WhisperX | 단어 타임스탬프 sub-100ms 필요 |
+| 2026-09-01 | frames 사이드카 npz | JSON 비대화 방지 |
+| 2026-09-01 | units 1차 = 규칙 기반 as_unit_en | 결정론·비용 0, LLM 분할기는 v1 옵션 |
+| 2026-09-01 | 실행 환경 = 로컬 GPU (4060 Ti 16GB) | 전 파이프라인 로컬 가능 |
+| 2026-09-01 | LLM judge = 백엔드 교체형 (local EXAONE / API) | 비용·프라이버시·품질 트레이드오프를 설정으로 |
+| 2026-09-01 | 1차 검증 데이터 = S&I Corpus 2025 | 자유발화+총체점수+비유창성 라벨의 유일 조합 |
+| 2026-09-03 | 내용 judge 기본 백엔드 = API(Claude), local EXAONE은 옵션 | CLAUDE.md §6과 IR-spec §9 표기 불일치 발견·해소. M4(당시 M5)의 연습 루프부터 채점 일관성이 신뢰도에 직결 |
+| 2026-09-03 | 마일스톤 순서 변경: 담화 추출기(구 M5)를 과제생성기+연습루프(구 M4)보다 먼저 수행 | opic_ih_v1 예시 루브릭이 discourse 차원을 포함하는데, 구 순서대로면 "CLI 연습 루프 완성" 시점에 discourse.* 피처가 없어 루브릭을 그대로 못 돌리는 모순 발견 |
+| 2026-09-04 | 베이스라인 캡처 = AKG USB-C 유선 인라인 마이크, 48kHz mono 16-bit | BT HFP는 대역폭 8~16kHz로 잘려 F0·강도 분석 불가 |
+| 2026-09-04 | IR 생성기는 frames 계산 전 DC 오프셋 제거 의무 (M1 착수 시 반영) | 캡처 체인이 +114 LSB DC를 얹음. 미제거 시 노이즈 플로어가 15dB 이상 과대평가됨(실측: 12dB→제거 후 22dB) |
+| 2026-09-04 | 실행 환경 = WSL2 Ubuntu, python 3.12 venv(uv 관리) | conda base가 3.14라 ASR 스택(torch/faster-whisper/whisperx) 휠 없음. SANDI conda 환경과 분리해 numpy 핀 등 제약 충돌 방지 |
+| 2026-09-04 | IR에 `units_adapter` 필드 신설 (`asr.engine/align`과 대칭) | 캐시 키(§3)가 참조하는 필드가 스키마에 없던 R3 구멍. 소비자 2+(캐시, 리포트 provenance, M6 F1 검증)가 필요해 §3 심사 통과 |
+| 2026-09-04 | IR-spec §1 생산자 목록에서 MFA 음소 정렬 제외 | 발음 지표는 3차에서 폐기 자산(anti-goal #4)이라 소비자가 없음 |
+| 2026-09-04 | M0 완료: uv+python 3.12 venv, torch 2.8.0+cu128/cuDNN 9.10.2.21 lock(`requirements.lock.txt`), `scripts/smoke_test.py` 통과 | ASR(WhisperX large-v3)+wav2vec2 정렬+Parselmouth F0 도구 체인이 실제로 동작함을 GPU에서 확인 |
+| 2026-09-04 | 관찰(M1 반영 필요): large-v3가 저음량·DC바이어스 구간에서 환각 단어를 생성함 확인 | `p_intro_01.wav` smoke test에서 VAD(silero)가 27.5초 중 거의 전체를 "음성"으로 판단, 실제 발화가 드문드문한데도 "silence"라는 단어 자체를 포함해 앞뒤가 안 맞는 단어들을 출력. DC 오프셋 제거(§10 위 항목)와 녹음 게인 상향이 이 문제를 줄이는지 M1에서 재검증 필요 |

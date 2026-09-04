@@ -1,0 +1,17 @@
+# 환경
+.venv/
+__pycache__/
+*.pyc
+
+# 비밀값 — CLAUDE.md §5/decision log 참조. 절대 커밋 금지
+.env
+
+# 데이터 (CLAUDE.md §5: data/는 gitignore 대상. 베이스라인은 별도 백업 有)
+data/
+
+# IR frames 사이드카 (재생성 가능, 용량 큼)
+frames/
+
+# 에디터 스왑
+*.swp
+*.swo

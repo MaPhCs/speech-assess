@@ -1,0 +1,102 @@
+# 베이스라인 문항 세트 v0 — "before" 스냅샷 전용
+#
+# 목적: CLAUDE.md §9의 베이스라인 녹음. 현재 IL 상태를 재현 불가능한
+#       before 데이터로 고정한다. 점수를 잘 받는 것이 목적이 아니라
+#       무너지는 지점을 기록하는 것이 목적이다.
+#
+# 설계 근거 (CLAUDE.md §1-1: IL→IH는 발음이 아니라 담화 문제):
+#   - 문장→문단     : 응답이 연결된 문단 길이에 도달하는가
+#   - 현재→3시제    : past/present/future 전부 유발 → discourse.tense_coverage
+#   - 회피→복잡화   : 문제상황·롤플레이에서 회피하는가 대처하는가
+#   난이도를 오름차순 배치했다. 10번은 의도적으로 수준 위(AL)이며,
+#   여기서 무너지는 것이 정상이고 그 붕괴 지점이 baseline의 핵심 정보다.
+#
+# IR 반영: id / text / task_type / target_level 4개만 IR.prompt 로 복사된다.
+#          나머지 키(elicits, min_sec, note)는 녹음 운영용이며 IR에 넣지 않는다.
+
+set_id: baseline_v0
+lang: en-US
+created: 2026-09-03
+recording_order: sequential   # 순서대로 녹음. 건너뛰거나 재배열하지 않는다.
+
+prompts:
+  - id: p_intro_01
+    text: "Let's start the interview. Tell me about yourself."
+    task_type: self_introduction
+    target_level: IM
+    elicits: [present]
+    min_sec: 30
+    note: 워밍업 겸 하한 앵커. 준비된 대본이 나오기 쉬운 문항이라 대비 기준으로 쓴다.
+
+  - id: p_desc_02
+    text: "Describe the place where you live in detail. What does it look like, and which room do you spend the most time in?"
+    task_type: describe_place
+    target_level: IM
+    elicits: [present]
+    min_sec: 45
+    note: 묘사 밀도. 형용사·전치사구 확장이 나오는지.
+
+  - id: p_habit_03
+    text: "Tell me what you usually do on a typical weekday, from the moment you wake up until you go to bed."
+    task_type: describe_routine
+    target_level: IM
+    elicits: [present]
+    min_sec: 45
+    note: 습관 시제와 시간 연결어. 나열에 그치는지 문단으로 묶이는지.
+
+  - id: p_narr_04
+    text: "Think about a memorable trip you took. Tell me where you went, who you went with, and what you did there."
+    task_type: narrate_past_simple
+    target_level: IH
+    elicits: [past]
+    min_sec: 60
+    note: 단순 과거 서술. 시제 일관성이 무너지는 첫 지점인 경우가 많다.
+
+  - id: p_narr_05
+    text: "Tell me about a problem you had while traveling and how you solved it. What exactly happened, and how did the situation turn out in the end?"
+    task_type: narrate_past_complication
+    target_level: IH
+    elicits: [past]
+    min_sec: 60
+    note: ★IH 핵심. 복잡화+해결 구조. 회피(문제를 축소하거나 결말 생략)가 나오는지 관찰.
+
+  - id: p_compare_06
+    text: "How has the way you spend your free time changed over the past five years? Compare what you used to do then with what you do now."
+    task_type: compare_past_present
+    target_level: IH
+    elicits: [past, present]
+    min_sec: 60
+    note: 한 응답 안에서 두 시제 전환을 강제. tense_coverage 측정의 주력 문항.
+
+  - id: p_future_07
+    text: "Tell me about something you are planning to do in the next year. What are your plans, and how are you preparing for it?"
+    task_type: describe_future_plan
+    target_level: IH
+    elicits: [future, present]
+    min_sec: 45
+    note: will / be going to 미래 표지. as_unit_en §8-4의 미래 규칙 검증 대상이기도 하다.
+
+  - id: p_rp_08
+    text: "I am going to give you a situation and ask you to act it out. You want to sign up for a class at a community center. Call them and ask three or four questions to get the information you need."
+    task_type: roleplay_request
+    target_level: IH
+    elicits: [present, future]
+    min_sec: 40
+    note: 롤플레이. 의문문 형성 능력. 질문 개수를 실제로 채우는지.
+
+  - id: p_rp_09
+    text: "I am sorry, but there is a problem I need you to resolve. The class you signed up for has been canceled at the last minute. Call the center, explain the situation, and propose two or three alternatives."
+    task_type: roleplay_problem_solution
+    target_level: IH
+    elicits: [past, present, future]
+    min_sec: 60
+    note: ★복잡화 대처. 3시제가 자연스럽게 다 필요한 유일한 문항.
+
+  - id: p_opinion_10
+    text: "Many people say that remote work has changed the way colleagues build relationships with each other. What is your opinion on this? Explain your view and give reasons to support it."
+    task_type: opinion_abstract
+    target_level: AL
+    elicits: [present]
+    min_sec: 60
+    note: ★천장 탐침. 의도적으로 수준 위. 여기서 무너지는 방식(추상어 회피, 문장 단축,
+          필러 급증, 시제 붕괴)이 before 데이터에서 가장 값진 신호다. 못해도 끝까지 말할 것.
