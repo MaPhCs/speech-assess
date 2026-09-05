@@ -1,0 +1,14 @@
+# 파이프라인 전역 설정 (CLAUDE.md §5).
+pauses:
+  # IR-spec §3: "무음 > 0.25s 기준(설정값)". M6 앵커 테이블 작업 시 S&I 분포로 재검토 예정(IR-spec §10).
+  boundary_threshold_sec: 0.25
+
+# M3(LLM 백엔드)가 실제로 읽기 시작하기 전까지는 기본값 기록용 (CLAUDE.md §4.3/§6, 2026-09-03 확정: api 기본).
+llm:
+  backend: api
+  api:
+    provider: anthropic
+  local:
+    model: exaone-3.5-7.8b-instruct
+    quant: q4
+    runtime: ollama

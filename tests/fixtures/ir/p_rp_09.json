@@ -1,0 +1,1204 @@
+{
+  "ir_version": "1.0",
+  "response_id": "p_rp_09",
+  "created_at": "2026-09-05T11:22:36.849696+09:00",
+  "lang": "en-US",
+  "prompt": {
+    "id": "p_rp_09",
+    "text": "I am sorry, but there is a problem I need you to resolve. The class you signed up for has been canceled at the last minute. Call the center, explain the situation, and propose two or three alternatives.",
+    "task_type": "roleplay_problem_solution",
+    "target_level": "IH"
+  },
+  "audio": {
+    "path": "/home/math-ra304-01/speech-assess/data/audio/p_rp_09.wav",
+    "sha256": "50c35251b9a9a2d1c3561687cd86b3c289706ab04ff1cdeacca999320f9a787b",
+    "duration_sec": 139.0,
+    "sr": 48000,
+    "snr_db": 22.930827703450795,
+    "clipping_ratio": 0.0
+  },
+  "asr": {
+    "engine": "whisperx-large-v3",
+    "align": "wav2vec2-en",
+    "mean_conf": 0.734056338028169
+  },
+  "tokens": [
+    {
+      "i": 0,
+      "text": "Since",
+      "t0": 36.319,
+      "t1": 36.619,
+      "conf": 0.85,
+      "is_filler": false
+    },
+    {
+      "i": 1,
+      "text": "by",
+      "t0": 36.999,
+      "t1": 39.901,
+      "conf": 0.842,
+      "is_filler": false
+    },
+    {
+      "i": 2,
+      "text": "our",
+      "t0": 40.401,
+      "t1": 40.641,
+      "conf": 0.82,
+      "is_filler": false
+    },
+    {
+      "i": 3,
+      "text": "internal",
+      "t0": 41.441,
+      "t1": 42.802,
+      "conf": 0.681,
+      "is_filler": false
+    },
+    {
+      "i": 4,
+      "text": "circumstance,",
+      "t0": 45.043,
+      "t1": 45.504,
+      "conf": 0.503,
+      "is_filler": false
+    },
+    {
+      "i": 5,
+      "text": "the",
+      "t0": 46.344,
+      "t1": 46.404,
+      "conf": 0.004,
+      "is_filler": false
+    },
+    {
+      "i": 6,
+      "text": "class",
+      "t0": 46.464,
+      "t1": 47.305,
+      "conf": 0.399,
+      "is_filler": false
+    },
+    {
+      "i": 7,
+      "text": "you",
+      "t0": 47.345,
+      "t1": 47.425,
+      "conf": 0.183,
+      "is_filler": false
+    },
+    {
+      "i": 8,
+      "text": "sign",
+      "t0": 47.445,
+      "t1": 47.545,
+      "conf": 0.168,
+      "is_filler": false
+    },
+    {
+      "i": 9,
+      "text": "up",
+      "t0": 48.485,
+      "t1": 48.625,
+      "conf": 0.887,
+      "is_filler": false
+    },
+    {
+      "i": 10,
+      "text": "is",
+      "t0": 48.986,
+      "t1": 49.166,
+      "conf": 0.628,
+      "is_filler": false
+    },
+    {
+      "i": 11,
+      "text": "cancer.",
+      "t0": 49.286,
+      "t1": 49.526,
+      "conf": 0.519,
+      "is_filler": false
+    },
+    {
+      "i": 12,
+      "text": "uh",
+      "t0": 57.878,
+      "t1": 57.998,
+      "conf": 0.616,
+      "is_filler": true
+    },
+    {
+      "i": 13,
+      "text": "could",
+      "t0": 59.719,
+      "t1": 59.879,
+      "conf": 0.378,
+      "is_filler": false
+    },
+    {
+      "i": 14,
+      "text": "you",
+      "t0": 59.899,
+      "t1": 60.299,
+      "conf": 0.663,
+      "is_filler": false
+    },
+    {
+      "i": 15,
+      "text": "could",
+      "t0": 64.161,
+      "t1": 64.341,
+      "conf": 0.856,
+      "is_filler": false
+    },
+    {
+      "i": 16,
+      "text": "you",
+      "t0": 64.361,
+      "t1": 64.501,
+      "conf": 0.842,
+      "is_filler": false
+    },
+    {
+      "i": 17,
+      "text": "want",
+      "t0": 64.541,
+      "t1": 64.861,
+      "conf": 0.857,
+      "is_filler": false
+    },
+    {
+      "i": 18,
+      "text": "some",
+      "t0": 65.121,
+      "t1": 65.381,
+      "conf": 0.939,
+      "is_filler": false
+    },
+    {
+      "i": 19,
+      "text": "others",
+      "t0": 65.921,
+      "t1": 66.261,
+      "conf": 0.648,
+      "is_filler": false
+    },
+    {
+      "i": 20,
+      "text": "like",
+      "t0": 66.682,
+      "t1": 66.942,
+      "conf": 0.957,
+      "is_filler": true
+    },
+    {
+      "i": 21,
+      "text": "uh",
+      "t0": 67.302,
+      "t1": 67.482,
+      "conf": 0.604,
+      "is_filler": true
+    },
+    {
+      "i": 22,
+      "text": "writing",
+      "t0": 68.662,
+      "t1": 69.063,
+      "conf": 0.899,
+      "is_filler": false
+    },
+    {
+      "i": 23,
+      "text": "a",
+      "t0": 69.283,
+      "t1": 69.443,
+      "conf": 0.858,
+      "is_filler": false
+    },
+    {
+      "i": 24,
+      "text": "article",
+      "t0": 71.323,
+      "t1": 71.904,
+      "conf": 0.732,
+      "is_filler": false
+    },
+    {
+      "i": 25,
+      "text": "or",
+      "t0": 72.164,
+      "t1": 72.344,
+      "conf": 0.691,
+      "is_filler": false
+    },
+    {
+      "i": 26,
+      "text": "playing",
+      "t0": 73.624,
+      "t1": 73.864,
+      "conf": 0.598,
+      "is_filler": false
+    },
+    {
+      "i": 27,
+      "text": "a",
+      "t0": 73.905,
+      "t1": 73.945,
+      "conf": 0.668,
+      "is_filler": false
+    },
+    {
+      "i": 28,
+      "text": "guitar",
+      "t0": 74.005,
+      "t1": 74.605,
+      "conf": 0.738,
+      "is_filler": false
+    },
+    {
+      "i": 29,
+      "text": "watching",
+      "t0": 76.265,
+      "t1": 76.666,
+      "conf": 0.798,
+      "is_filler": false
+    },
+    {
+      "i": 30,
+      "text": "a",
+      "t0": 76.746,
+      "t1": 76.826,
+      "conf": 0.825,
+      "is_filler": false
+    },
+    {
+      "i": 31,
+      "text": "movie",
+      "t0": 76.946,
+      "t1": 77.346,
+      "conf": 0.741,
+      "is_filler": false
+    },
+    {
+      "i": 32,
+      "text": "with",
+      "t0": 77.406,
+      "t1": 77.626,
+      "conf": 0.748,
+      "is_filler": false
+    },
+    {
+      "i": 33,
+      "text": "some",
+      "t0": 77.746,
+      "t1": 77.966,
+      "conf": 0.934,
+      "is_filler": false
+    },
+    {
+      "i": 34,
+      "text": "members",
+      "t0": 79.087,
+      "t1": 79.467,
+      "conf": 0.913,
+      "is_filler": false
+    },
+    {
+      "i": 35,
+      "text": "so",
+      "t0": 80.207,
+      "t1": 80.607,
+      "conf": 0.96,
+      "is_filler": false
+    },
+    {
+      "i": 36,
+      "text": "writing",
+      "t0": 84.109,
+      "t1": 84.489,
+      "conf": 0.9,
+      "is_filler": false
+    },
+    {
+      "i": 37,
+      "text": "a",
+      "t0": 84.549,
+      "t1": 84.569,
+      "conf": 0.917,
+      "is_filler": false
+    },
+    {
+      "i": 38,
+      "text": "fight",
+      "t0": 84.629,
+      "t1": 84.849,
+      "conf": 0.902,
+      "is_filler": false
+    },
+    {
+      "i": 39,
+      "text": "for",
+      "t0": 84.889,
+      "t1": 85.049,
+      "conf": 0.952,
+      "is_filler": false
+    },
+    {
+      "i": 40,
+      "text": "article",
+      "t0": 85.329,
+      "t1": 85.769,
+      "conf": 0.645,
+      "is_filler": false
+    },
+    {
+      "i": 41,
+      "text": "is",
+      "t0": 85.789,
+      "t1": 85.909,
+      "conf": 0.706,
+      "is_filler": false
+    },
+    {
+      "i": 42,
+      "text": "so",
+      "t0": 85.989,
+      "t1": 86.31,
+      "conf": 0.916,
+      "is_filler": false
+    },
+    {
+      "i": 43,
+      "text": "cool",
+      "t0": 86.73,
+      "t1": 86.97,
+      "conf": 0.628,
+      "is_filler": false
+    },
+    {
+      "i": 44,
+      "text": "for",
+      "t0": 87.03,
+      "t1": 87.23,
+      "conf": 0.819,
+      "is_filler": false
+    },
+    {
+      "i": 45,
+      "text": "practicing",
+      "t0": 91.17,
+      "t1": 91.55,
+      "conf": 0.421,
+      "is_filler": false
+    },
+    {
+      "i": 46,
+      "text": "the",
+      "t0": 94.991,
+      "t1": 95.551,
+      "conf": 0.828,
+      "is_filler": false
+    },
+    {
+      "i": 47,
+      "text": "theme",
+      "t0": 96.632,
+      "t1": 96.912,
+      "conf": 0.567,
+      "is_filler": false
+    },
+    {
+      "i": 48,
+      "text": "and",
+      "t0": 97.632,
+      "t1": 97.792,
+      "conf": 0.797,
+      "is_filler": false
+    },
+    {
+      "i": 49,
+      "text": "logically",
+      "t0": 100.193,
+      "t1": 100.893,
+      "conf": 0.784,
+      "is_filler": false
+    },
+    {
+      "i": 50,
+      "text": "writing",
+      "t0": 101.713,
+      "t1": 102.154,
+      "conf": 0.888,
+      "is_filler": false
+    },
+    {
+      "i": 51,
+      "text": "a",
+      "t0": 102.374,
+      "t1": 102.514,
+      "conf": 0.646,
+      "is_filler": false
+    },
+    {
+      "i": 52,
+      "text": "theme",
+      "t0": 104.214,
+      "t1": 108.516,
+      "conf": 0.666,
+      "is_filler": false
+    },
+    {
+      "i": 53,
+      "text": "is",
+      "t0": 109.036,
+      "t1": 109.156,
+      "conf": 0.816,
+      "is_filler": false
+    },
+    {
+      "i": 54,
+      "text": "helpful",
+      "t0": 109.576,
+      "t1": 111.316,
+      "conf": 0.757,
+      "is_filler": false
+    },
+    {
+      "i": 55,
+      "text": "for",
+      "t0": 111.377,
+      "t1": 111.577,
+      "conf": 0.761,
+      "is_filler": false
+    },
+    {
+      "i": 56,
+      "text": "your",
+      "t0": 111.637,
+      "t1": 111.957,
+      "conf": 0.785,
+      "is_filler": false
+    },
+    {
+      "i": 57,
+      "text": "brain",
+      "t0": 114.758,
+      "t1": 115.098,
+      "conf": 0.709,
+      "is_filler": false
+    },
+    {
+      "i": 58,
+      "text": "education.",
+      "t0": 115.218,
+      "t1": 115.858,
+      "conf": 0.76,
+      "is_filler": false
+    },
+    {
+      "i": 59,
+      "text": "My",
+      "t0": 119.486,
+      "t1": 119.626,
+      "conf": 0.874,
+      "is_filler": false
+    },
+    {
+      "i": 60,
+      "text": "best",
+      "t0": 119.687,
+      "t1": 119.907,
+      "conf": 0.958,
+      "is_filler": false
+    },
+    {
+      "i": 61,
+      "text": "recommendation",
+      "t0": 119.927,
+      "t1": 120.709,
+      "conf": 0.733,
+      "is_filler": false
+    },
+    {
+      "i": 62,
+      "text": "is",
+      "t0": 120.889,
+      "t1": 121.05,
+      "conf": 0.815,
+      "is_filler": false
+    },
+    {
+      "i": 63,
+      "text": "writing",
+      "t0": 122.653,
+      "t1": 123.154,
+      "conf": 0.802,
+      "is_filler": false
+    },
+    {
+      "i": 64,
+      "text": "an",
+      "t0": 123.756,
+      "t1": 123.876,
+      "conf": 0.628,
+      "is_filler": false
+    },
+    {
+      "i": 65,
+      "text": "article.",
+      "t0": 124.076,
+      "t1": 127.885,
+      "conf": 0.781,
+      "is_filler": false
+    },
+    {
+      "i": 66,
+      "text": "The",
+      "t0": 128.446,
+      "t1": 128.546,
+      "conf": 0.855,
+      "is_filler": false
+    },
+    {
+      "i": 67,
+      "text": "usual",
+      "t0": 128.627,
+      "t1": 128.867,
+      "conf": 0.661,
+      "is_filler": false
+    },
+    {
+      "i": 68,
+      "text": "article",
+      "t0": 128.947,
+      "t1": 129.228,
+      "conf": 0.703,
+      "is_filler": false
+    },
+    {
+      "i": 69,
+      "text": "theme",
+      "t0": 129.248,
+      "t1": 129.549,
+      "conf": 0.934,
+      "is_filler": false
+    },
+    {
+      "i": 70,
+      "text": "is",
+      "t0": 129.629,
+      "t1": 129.689,
+      "conf": 0.857,
+      "is_filler": false
+    }
+  ],
+  "pauses": [
+    {
+      "t0": 36.619,
+      "t1": 36.999,
+      "dur": 0.38000000000000256,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 39.901,
+      "t1": 40.401,
+      "dur": 0.5,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 40.641,
+      "t1": 41.441,
+      "dur": 0.8000000000000043,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 42.802,
+      "t1": 45.043,
+      "dur": 2.2409999999999997,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 45.504,
+      "t1": 46.344,
+      "dur": 0.8400000000000034,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 47.545,
+      "t1": 48.485,
+      "dur": 0.9399999999999977,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 48.625,
+      "t1": 48.986,
+      "dur": 0.3609999999999971,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 49.526,
+      "t1": 57.878,
+      "dur": 8.351999999999997,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 57.998,
+      "t1": 59.719,
+      "dur": 1.7210000000000036,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 60.299,
+      "t1": 64.161,
+      "dur": 3.862000000000002,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 64.861,
+      "t1": 65.121,
+      "dur": 0.2599999999999909,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 65.381,
+      "t1": 65.921,
+      "dur": 0.5400000000000063,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 66.261,
+      "t1": 66.682,
+      "dur": 0.4210000000000065,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 66.942,
+      "t1": 67.302,
+      "dur": 0.36000000000001364,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 67.482,
+      "t1": 68.662,
+      "dur": 1.1800000000000068,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 69.443,
+      "t1": 71.323,
+      "dur": 1.8799999999999955,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 71.904,
+      "t1": 72.164,
+      "dur": 0.2600000000000051,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 72.344,
+      "t1": 73.624,
+      "dur": 1.2800000000000011,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 74.605,
+      "t1": 76.265,
+      "dur": 1.6599999999999966,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 77.966,
+      "t1": 79.087,
+      "dur": 1.1210000000000093,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 79.467,
+      "t1": 80.207,
+      "dur": 0.7399999999999949,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 80.607,
+      "t1": 84.109,
+      "dur": 3.5019999999999953,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 85.049,
+      "t1": 85.329,
+      "dur": 0.2799999999999869,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 86.31,
+      "t1": 86.73,
+      "dur": 0.4200000000000017,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 87.23,
+      "t1": 91.17,
+      "dur": 3.9399999999999977,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 91.55,
+      "t1": 94.991,
+      "dur": 3.4410000000000025,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 95.551,
+      "t1": 96.632,
+      "dur": 1.081000000000003,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 96.912,
+      "t1": 97.632,
+      "dur": 0.7199999999999989,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 97.792,
+      "t1": 100.193,
+      "dur": 2.4009999999999962,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 100.893,
+      "t1": 101.713,
+      "dur": 0.8199999999999932,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 102.514,
+      "t1": 104.214,
+      "dur": 1.7000000000000028,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 108.516,
+      "t1": 109.036,
+      "dur": 0.519999999999996,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 109.156,
+      "t1": 109.576,
+      "dur": 0.4199999999999875,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 111.957,
+      "t1": 114.758,
+      "dur": 2.801000000000002,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 115.858,
+      "t1": 119.486,
+      "dur": 3.628,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 121.05,
+      "t1": 122.653,
+      "dur": 1.6030000000000086,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 123.154,
+      "t1": 123.756,
+      "dur": 0.6020000000000039,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 127.885,
+      "t1": 128.446,
+      "dur": 0.5609999999999928,
+      "loc": "inter_clause"
+    }
+  ],
+  "frames": {
+    "step": 0.01,
+    "store": "sidecar",
+    "path": "/home/math-ra304-01/speech-assess/tests/fixtures/sidecar/p_rp_09.npz",
+    "sha256": "36a73329edaf976d4c632b645e9629bf136e732e7d6003bcd14a878a9ec62673",
+    "arrays": [
+      "f0_hz",
+      "voiced",
+      "intensity_db"
+    ]
+  },
+  "units_adapter": "as_unit_en_v0_prelim",
+  "units": [
+    {
+      "id": "u1",
+      "type": "AS-unit",
+      "t0": 36.319,
+      "t1": 39.901,
+      "token_range": [
+        0,
+        2
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u2",
+      "type": "AS-unit",
+      "t0": 40.401,
+      "t1": 40.641,
+      "token_range": [
+        2,
+        3
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u3",
+      "type": "AS-unit",
+      "t0": 41.441,
+      "t1": 42.802,
+      "token_range": [
+        3,
+        4
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u4",
+      "type": "AS-unit",
+      "t0": 45.043,
+      "t1": 45.504,
+      "token_range": [
+        4,
+        5
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u5",
+      "type": "AS-unit",
+      "t0": 46.344,
+      "t1": 47.545,
+      "token_range": [
+        5,
+        9
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u6",
+      "type": "AS-unit",
+      "t0": 48.485,
+      "t1": 49.526,
+      "token_range": [
+        9,
+        12
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u7",
+      "type": "AS-unit",
+      "t0": 57.878,
+      "t1": 57.998,
+      "token_range": [
+        12,
+        13
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u8",
+      "type": "AS-unit",
+      "t0": 59.719,
+      "t1": 60.299,
+      "token_range": [
+        13,
+        15
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u9",
+      "type": "AS-unit",
+      "t0": 64.161,
+      "t1": 65.381,
+      "token_range": [
+        15,
+        19
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u10",
+      "type": "AS-unit",
+      "t0": 65.921,
+      "t1": 67.482,
+      "token_range": [
+        19,
+        22
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u11",
+      "type": "AS-unit",
+      "t0": 68.662,
+      "t1": 69.443,
+      "token_range": [
+        22,
+        24
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u12",
+      "type": "AS-unit",
+      "t0": 71.323,
+      "t1": 72.344,
+      "token_range": [
+        24,
+        26
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u13",
+      "type": "AS-unit",
+      "t0": 73.624,
+      "t1": 74.605,
+      "token_range": [
+        26,
+        29
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u14",
+      "type": "AS-unit",
+      "t0": 76.265,
+      "t1": 77.966,
+      "token_range": [
+        29,
+        34
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u15",
+      "type": "AS-unit",
+      "t0": 79.087,
+      "t1": 79.467,
+      "token_range": [
+        34,
+        35
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u16",
+      "type": "AS-unit",
+      "t0": 80.207,
+      "t1": 80.607,
+      "token_range": [
+        35,
+        36
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u17",
+      "type": "AS-unit",
+      "t0": 84.109,
+      "t1": 87.23,
+      "token_range": [
+        36,
+        45
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u18",
+      "type": "AS-unit",
+      "t0": 91.17,
+      "t1": 91.55,
+      "token_range": [
+        45,
+        46
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u19",
+      "type": "AS-unit",
+      "t0": 94.991,
+      "t1": 95.551,
+      "token_range": [
+        46,
+        47
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u20",
+      "type": "AS-unit",
+      "t0": 96.632,
+      "t1": 96.912,
+      "token_range": [
+        47,
+        48
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u21",
+      "type": "AS-unit",
+      "t0": 97.632,
+      "t1": 97.792,
+      "token_range": [
+        48,
+        49
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u22",
+      "type": "AS-unit",
+      "t0": 100.193,
+      "t1": 100.893,
+      "token_range": [
+        49,
+        50
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u23",
+      "type": "AS-unit",
+      "t0": 101.713,
+      "t1": 102.514,
+      "token_range": [
+        50,
+        52
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u24",
+      "type": "AS-unit",
+      "t0": 104.214,
+      "t1": 108.516,
+      "token_range": [
+        52,
+        53
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u25",
+      "type": "AS-unit",
+      "t0": 109.036,
+      "t1": 111.957,
+      "token_range": [
+        53,
+        57
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u26",
+      "type": "AS-unit",
+      "t0": 114.758,
+      "t1": 115.858,
+      "token_range": [
+        57,
+        59
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u27",
+      "type": "AS-unit",
+      "t0": 119.486,
+      "t1": 121.05,
+      "token_range": [
+        59,
+        63
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u28",
+      "type": "AS-unit",
+      "t0": 122.653,
+      "t1": 123.154,
+      "token_range": [
+        63,
+        64
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u29",
+      "type": "AS-unit",
+      "t0": 123.756,
+      "t1": 127.885,
+      "token_range": [
+        64,
+        66
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u30",
+      "type": "AS-unit",
+      "t0": 128.446,
+      "t1": 129.689,
+      "token_range": [
+        66,
+        71
+      ],
+      "clauses": 1,
+      "tense": []
+    }
+  ],
+  "speaker_ref": {
+    "f0_median_hz": 119.18102735487818,
+    "f0_iqr_st": 3.133936156449977,
+    "src": "self_session"
+  }
+}

@@ -204,6 +204,7 @@ speech-assess/
 │   └── report/
 ├── scripts/                   # smoke_test.py si_anchor_table.py check_baseline.py record_baseline.*
 ├── tests/                     # fixture IR json으로 오디오 없이 테스트
+│   └── fixtures/ir/*.json  fixtures/sidecar/*.npz  # "frames/"란 이름은 .gitignore와 충돌하니 금지
 └── data/                      # audio/ ir/ frames/ baseline/  (gitignore)
     └── baseline/baseline_2026-09-04/  # ★동결(chmod a-w). 재현 불가 자산 — 수정 시 복사본 사용
 ```
@@ -223,7 +224,13 @@ speech-assess/
 ## 7. 마일스톤 (Claude Code 작업 순서)
 
 - **M0** 환경: venv/uv + lock, `scripts/smoke_test.py` — 샘플 wav → 단어 타임스탬프 + F0 출력
-- **M1** IR: pydantic 스키마, 생성기(§3 순서), npz 사이드카, sha256 캐시, fixture 3건
+- **M1** IR: pydantic 스키마, 생성기(§3 순서), npz 사이드카, sha256 캐시, fixture 3건,
+        `configs/fillers.en.yaml`(최소 필러 목록 — `tokens.is_filler` 판정에 필요, §5 저장소 구조가
+        요구하지만 이전까지 M1 항목에 빠져 있었음). **주의**: 여기서 만드는 `units_adapter`는
+        M4 이전의 잠정본이다 — M4가 `as_unit_en` 실 구현을 넣으면 어댑터 버전을 올리고 캐시·fixture
+        전체를 재생성해야 한다(R1 불변성 때문에 기존 IR을 고쳐 쓸 수 없음). fixture의
+        `speaker_ref.src`는 전부 첫 세션이므로 `self_session`으로 채울 것(IR-spec §2 예시의
+        `rolling_10_sessions`를 그대로 베끼지 말 것)
 - **M2** 유창성 추출기 (IR-only): mlr_sec, filler_per_min, pause_rate, articulation_rate + 단위 테스트
 - **M3** LLM 백엔드 모듈: Protocol + api/local 구현 + self-consistency + judge_backend 기록
 - **M4** 담화 추출기 + as_unit_en (clauses_per_unit, tense_coverage)
@@ -274,3 +281,7 @@ speech-assess/
 | 2026-09-04 | IR-spec §1 생산자 목록에서 MFA 음소 정렬 제외 | 발음 지표는 3차에서 폐기 자산(anti-goal #4)이라 소비자가 없음 |
 | 2026-09-04 | M0 완료: uv+python 3.12 venv, torch 2.8.0+cu128/cuDNN 9.10.2.21 lock(`requirements.lock.txt`), `scripts/smoke_test.py` 통과 | ASR(WhisperX large-v3)+wav2vec2 정렬+Parselmouth F0 도구 체인이 실제로 동작함을 GPU에서 확인 |
 | 2026-09-04 | 관찰(M1 반영 필요): large-v3가 저음량·DC바이어스 구간에서 환각 단어를 생성함 확인 | `p_intro_01.wav` smoke test에서 VAD(silero)가 27.5초 중 거의 전체를 "음성"으로 판단, 실제 발화가 드문드문한데도 "silence"라는 단어 자체를 포함해 앞뒤가 안 맞는 단어들을 출력. DC 오프셋 제거(§10 위 항목)와 녹음 게인 상향이 이 문제를 줄이는지 M1에서 재검증 필요 |
+| 2026-09-05 | DC 오프셋 제거 위치 정정: frames(Parselmouth) 직전이 아니라 캡처 직후 공유 전처리로 적용, ASR 입력에도 동일한 정제 파형 공급 | Fable 5.1 M1 리뷰: `whisperx.load_audio(path)`를 그대로 쓰면 ffmpeg가 원본(DC 낀) 파일을 재로드해 위 환각 재검증 자체가 무효화됨. `scripts/smoke_test.py`가 정확히 이 함수를 쓰고 있어 M1 생성기는 원본을 직접 읽어 DC 제거 후 48kHz(Parselmouth)/16kHz(WhisperX) 두 갈래로 공급해야 함 |
+| 2026-09-05 | M1의 `units_adapter`는 잠정본(placeholder)으로 확정 — M4가 `as_unit_en` 실 구현을 넣는 순간 어댑터 버전을 올리고 캐시·fixture 전체를 재생성 | Fable 5.1 M1 리뷰: M1(IR freeze 필요)과 M4(as_unit_en 실 구현) 사이에 숨은 순환 의존 발견. R1(불변성) 때문에 기존 IR의 units 필드를 나중에 고쳐 쓸 수 없어 재생성 외엔 방법이 없음 |
+| 2026-09-05 | fixture용 frames 사이드카 디렉토리는 `tests/fixtures/sidecar/`로 명명 (`frames/`라는 이름 금지) | `.gitignore`의 `frames/` 패턴이 슬래시 없이 전체 깊이에 매칭되어 `tests/fixtures/frames/*.npz`를 두면 git이 조용히 무시함 (Fable 5.1 M1 리뷰에서 발견) |
+| 2026-09-05 | 재검증 결과: DC 오프셋 제거만으로는 ASR 환각이 사라지지 않음(가설 기각) | M1 fixture 생성 시 `p_intro_01`(내부 쉼이 유독 긴 파일)에서 DC 제거·ASR 입력 경로 수정 후에도 "silence" 환각 단어가 그대로 남음(정렬 신뢰도 0.908로 오히려 높게 나와 신뢰도 필터링으로도 못 거름). 반면 `p_narr_04`/`p_rp_09`는 정상적인 전사였음 — 이 문제는 DC/SNR이 아니라 파일별 내부 무음 길이와 상관관계가 있어 보임. M2/M4에서 완화책(예: whisper no_speech/logprob 임계값 튜닝, VAD 파라미터 조정) 검토 필요, 미해결로 남김 |

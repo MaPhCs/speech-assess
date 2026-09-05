@@ -1,0 +1,15 @@
+# 영어 필러(disfluency marker) 사전. IR-spec §3: tokens.is_filler 판정에 쓰임.
+# 소유는 정렬 계층(§10) — 어댑터/추출기가 자체적으로 필러 목록을 하드코딩하지 않는다.
+# M1 최소 목록. 실측 기반 보강은 M2(유창성 추출기) 이후.
+fillers:
+  - um
+  - umm
+  - uh
+  - uhh
+  - er
+  - erm
+  - ah
+  - like
+  - "you know"
+  - "i mean"
+  - hmm

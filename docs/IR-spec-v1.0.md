@@ -27,7 +27,7 @@ IR은 생산자(정렬 계층)와 소비자(특징 추출기)를 분리하는 **
   "lang": "en-US",
 
   "prompt": {
-    "id": "p_narr_04",
+    "id": "p_example_01",
     "text": "Tell me about a problem you had while traveling and how you solved it.",
     "task_type": "narrate_past_complication",
     "target_level": "IH"
@@ -77,6 +77,12 @@ IR은 생산자(정렬 계층)와 소비자(특징 추출기)를 분리하는 **
   }
 }
 ```
+
+> **주의 (2026-09-05)**: 위 예시의 `prompt.id`는 일부러 실제 프로젝트 문항 ID와 겹치지 않는
+> `p_example_01`을 씁니다. 과거 버전은 `p_narr_04`를 썼는데, `configs/prompts/baseline_v0.yaml`의
+> 실제 `p_narr_04`는 이 텍스트가 아니라 다른 문항(`p_narr_05`)의 텍스트였습니다. fixture나 코드를
+> 만들 때 이 예시 JSON을 손으로 베끼지 말고 항상 `configs/prompts/*.yaml`에서 실제 값을 읽어올 것
+> (Fable 5.1 M1 리뷰에서 발견, CLAUDE.md §10).
 
 ## 3. 필드 정의
 
@@ -174,6 +180,9 @@ F1 < 0.7이면 임계값(0.5s/0.25s) 그리드 탐색 후 재측정. 결과를 �
 
 ## 변경 이력
 
+- v1.0 (2026-09-05): §2 예시의 `prompt.id`를 실제 프로젝트 ID와 겹치던 `p_narr_04`에서
+  중립적인 `p_example_01`로 교체(텍스트가 실제 `p_narr_04`가 아닌 `p_narr_05`의 것이었음 —
+  Fable 5.1의 M1 구현 계획 리뷰에서 발견). 필드 추가 없음, 스키마 변경 아님.
 - v1.0 (2026-09-04): `units_adapter` 필드 신설(§2,§3) — HANDOFF에서 발견된 R3 구멍(캐시 키가
   참조하는 필드가 스키마에 없던 문제) 해소. §1 생산자 목록에서 소비자 없는 MFA 음소 정렬 제외.
   M1 구현 착수 전 수정이라 버전 상승 없이 v1.0 내에서 처리(R2 취지 — 이미 얼어붙은 실 데이터를

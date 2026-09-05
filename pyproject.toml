@@ -1,0 +1,9 @@
+[project]
+name = "speech-assess"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# 코드가 "src.ir.schema" 형태(레포 루트 기준)로 import하므로 루트를 path에 올린다.
+pythonpath = ["."]
+testpaths = ["tests"]

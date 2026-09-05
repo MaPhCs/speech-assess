@@ -1,0 +1,878 @@
+{
+  "ir_version": "1.0",
+  "response_id": "p_narr_04",
+  "created_at": "2026-09-05T11:22:34.464778+09:00",
+  "lang": "en-US",
+  "prompt": {
+    "id": "p_narr_04",
+    "text": "Think about a memorable trip you took. Tell me where you went, who you went with, and what you did there.",
+    "task_type": "narrate_past_simple",
+    "target_level": "IH"
+  },
+  "audio": {
+    "path": "/home/math-ra304-01/speech-assess/data/audio/p_narr_04.wav",
+    "sha256": "0ee7b3e5110ea2f5f0f960e39e9bcf39b2bfb8ab2b04396c3c969d9a736aba11",
+    "duration_sec": 67.5,
+    "sr": 48000,
+    "snr_db": 23.332731654297504,
+    "clipping_ratio": 0.0
+  },
+  "asr": {
+    "engine": "whisperx-large-v3",
+    "align": "wav2vec2-en",
+    "mean_conf": 0.787896551724138
+  },
+  "tokens": [
+    {
+      "i": 0,
+      "text": "this",
+      "t0": 4.96,
+      "t1": 5.3,
+      "conf": 0.876,
+      "is_filler": false
+    },
+    {
+      "i": 1,
+      "text": "this",
+      "t0": 9.203,
+      "t1": 9.403,
+      "conf": 0.651,
+      "is_filler": false
+    },
+    {
+      "i": 2,
+      "text": "year",
+      "t0": 9.443,
+      "t1": 9.623,
+      "conf": 0.482,
+      "is_filler": false
+    },
+    {
+      "i": 3,
+      "text": "February",
+      "t0": 9.663,
+      "t1": 10.103,
+      "conf": 0.544,
+      "is_filler": false
+    },
+    {
+      "i": 4,
+      "text": "February",
+      "t0": 12.004,
+      "t1": 12.505,
+      "conf": 0.635,
+      "is_filler": false
+    },
+    {
+      "i": 5,
+      "text": "I",
+      "t0": 13.265,
+      "t1": 13.486,
+      "conf": 0.993,
+      "is_filler": false
+    },
+    {
+      "i": 6,
+      "text": "go",
+      "t0": 13.686,
+      "t1": 13.886,
+      "conf": 0.814,
+      "is_filler": false
+    },
+    {
+      "i": 7,
+      "text": "to",
+      "t0": 13.926,
+      "t1": 14.086,
+      "conf": 0.966,
+      "is_filler": false
+    },
+    {
+      "i": 8,
+      "text": "Japan",
+      "t0": 14.146,
+      "t1": 14.726,
+      "conf": 0.901,
+      "is_filler": false
+    },
+    {
+      "i": 9,
+      "text": "Osaka",
+      "t0": 14.886,
+      "t1": 15.487,
+      "conf": 0.942,
+      "is_filler": false
+    },
+    {
+      "i": 10,
+      "text": "with",
+      "t0": 15.587,
+      "t1": 15.727,
+      "conf": 0.967,
+      "is_filler": false
+    },
+    {
+      "i": 11,
+      "text": "my",
+      "t0": 15.787,
+      "t1": 16.027,
+      "conf": 0.84,
+      "is_filler": false
+    },
+    {
+      "i": 12,
+      "text": "ex-girlfriend",
+      "t0": 16.187,
+      "t1": 16.928,
+      "conf": 0.749,
+      "is_filler": false
+    },
+    {
+      "i": 13,
+      "text": "I",
+      "t0": 19.65,
+      "t1": 19.71,
+      "conf": 0.927,
+      "is_filler": false
+    },
+    {
+      "i": 14,
+      "text": "go",
+      "t0": 19.75,
+      "t1": 19.89,
+      "conf": 0.808,
+      "is_filler": false
+    },
+    {
+      "i": 15,
+      "text": "to",
+      "t0": 19.95,
+      "t1": 20.25,
+      "conf": 0.99,
+      "is_filler": false
+    },
+    {
+      "i": 16,
+      "text": "Universal",
+      "t0": 21.271,
+      "t1": 21.771,
+      "conf": 0.574,
+      "is_filler": false
+    },
+    {
+      "i": 17,
+      "text": "Studio",
+      "t0": 21.791,
+      "t1": 22.332,
+      "conf": 0.955,
+      "is_filler": false
+    },
+    {
+      "i": 18,
+      "text": "at",
+      "t0": 22.832,
+      "t1": 22.932,
+      "conf": 0.796,
+      "is_filler": false
+    },
+    {
+      "i": 19,
+      "text": "Osaka",
+      "t0": 23.352,
+      "t1": 23.933,
+      "conf": 0.918,
+      "is_filler": false
+    },
+    {
+      "i": 20,
+      "text": "at",
+      "t0": 25.474,
+      "t1": 25.554,
+      "conf": 0.837,
+      "is_filler": false
+    },
+    {
+      "i": 21,
+      "text": "that",
+      "t0": 25.734,
+      "t1": 25.914,
+      "conf": 0.706,
+      "is_filler": false
+    },
+    {
+      "i": 22,
+      "text": "place",
+      "t0": 25.934,
+      "t1": 26.274,
+      "conf": 0.715,
+      "is_filler": false
+    },
+    {
+      "i": 23,
+      "text": "I",
+      "t0": 26.655,
+      "t1": 26.755,
+      "conf": 0.826,
+      "is_filler": false
+    },
+    {
+      "i": 24,
+      "text": "take",
+      "t0": 26.815,
+      "t1": 27.035,
+      "conf": 0.968,
+      "is_filler": false
+    },
+    {
+      "i": 25,
+      "text": "a",
+      "t0": 27.215,
+      "t1": 27.355,
+      "conf": 0.952,
+      "is_filler": false
+    },
+    {
+      "i": 26,
+      "text": "lot",
+      "t0": 27.916,
+      "t1": 28.096,
+      "conf": 0.806,
+      "is_filler": false
+    },
+    {
+      "i": 27,
+      "text": "of",
+      "t0": 28.156,
+      "t1": 28.256,
+      "conf": 0.392,
+      "is_filler": false
+    },
+    {
+      "i": 28,
+      "text": "amusement",
+      "t0": 28.836,
+      "t1": 29.296,
+      "conf": 0.988,
+      "is_filler": false
+    },
+    {
+      "i": 29,
+      "text": "plane",
+      "t0": 31.118,
+      "t1": 31.398,
+      "conf": 0.742,
+      "is_filler": false
+    },
+    {
+      "i": 30,
+      "text": "So,",
+      "t0": 33.346,
+      "t1": 34.727,
+      "conf": 0.791,
+      "is_filler": false
+    },
+    {
+      "i": 31,
+      "text": "take",
+      "t0": 35.067,
+      "t1": 35.327,
+      "conf": 0.856,
+      "is_filler": false
+    },
+    {
+      "i": 32,
+      "text": "a",
+      "t0": 35.547,
+      "t1": 36.248,
+      "conf": 0.759,
+      "is_filler": false
+    },
+    {
+      "i": 33,
+      "text": "rest",
+      "t0": 38.008,
+      "t1": 38.329,
+      "conf": 0.925,
+      "is_filler": false
+    },
+    {
+      "i": 34,
+      "text": "with",
+      "t0": 38.729,
+      "t1": 38.909,
+      "conf": 0.968,
+      "is_filler": false
+    },
+    {
+      "i": 35,
+      "text": "my",
+      "t0": 39.009,
+      "t1": 39.289,
+      "conf": 0.922,
+      "is_filler": false
+    },
+    {
+      "i": 36,
+      "text": "ex-girlfriend.",
+      "t0": 39.589,
+      "t1": 41.33,
+      "conf": 0.765,
+      "is_filler": false
+    },
+    {
+      "i": 37,
+      "text": "Since",
+      "t0": 43.792,
+      "t1": 45.212,
+      "conf": 0.726,
+      "is_filler": false
+    },
+    {
+      "i": 38,
+      "text": "that",
+      "t0": 46.773,
+      "t1": 48.254,
+      "conf": 0.822,
+      "is_filler": false
+    },
+    {
+      "i": 39,
+      "text": "trip",
+      "t0": 50.515,
+      "t1": 50.735,
+      "conf": 0.844,
+      "is_filler": false
+    },
+    {
+      "i": 40,
+      "text": "is",
+      "t0": 50.795,
+      "t1": 51.336,
+      "conf": 0.684,
+      "is_filler": false
+    },
+    {
+      "i": 41,
+      "text": "memorable",
+      "t0": 51.396,
+      "t1": 51.716,
+      "conf": 0.342,
+      "is_filler": false
+    },
+    {
+      "i": 42,
+      "text": "for",
+      "t0": 51.776,
+      "t1": 51.936,
+      "conf": 0.904,
+      "is_filler": false
+    },
+    {
+      "i": 43,
+      "text": "me,",
+      "t0": 51.996,
+      "t1": 52.256,
+      "conf": 0.94,
+      "is_filler": false
+    },
+    {
+      "i": 44,
+      "text": "that",
+      "t0": 53.357,
+      "t1": 55.698,
+      "conf": 0.893,
+      "is_filler": false
+    },
+    {
+      "i": 45,
+      "text": "is",
+      "t0": 55.758,
+      "t1": 55.878,
+      "conf": 0.55,
+      "is_filler": false
+    },
+    {
+      "i": 46,
+      "text": "the",
+      "t0": 55.938,
+      "t1": 56.158,
+      "conf": 0.813,
+      "is_filler": false
+    },
+    {
+      "i": 47,
+      "text": "first",
+      "t0": 56.258,
+      "t1": 56.498,
+      "conf": 0.875,
+      "is_filler": false
+    },
+    {
+      "i": 48,
+      "text": "trip",
+      "t0": 56.538,
+      "t1": 56.799,
+      "conf": 0.589,
+      "is_filler": false
+    },
+    {
+      "i": 49,
+      "text": "with",
+      "t0": 56.839,
+      "t1": 58.239,
+      "conf": 0.862,
+      "is_filler": false
+    },
+    {
+      "i": 50,
+      "text": "my",
+      "t0": 58.479,
+      "t1": 58.82,
+      "conf": 0.782,
+      "is_filler": false
+    },
+    {
+      "i": 51,
+      "text": "girlfriend.",
+      "t0": 59.06,
+      "t1": 59.62,
+      "conf": 0.635,
+      "is_filler": false
+    },
+    {
+      "i": 52,
+      "text": "That",
+      "t0": 64.214,
+      "t1": 64.315,
+      "conf": 0.364,
+      "is_filler": false
+    },
+    {
+      "i": 53,
+      "text": "part",
+      "t0": 64.355,
+      "t1": 64.597,
+      "conf": 0.718,
+      "is_filler": false
+    },
+    {
+      "i": 54,
+      "text": "is",
+      "t0": 64.617,
+      "t1": 65.0,
+      "conf": 0.798,
+      "is_filler": false
+    },
+    {
+      "i": 55,
+      "text": "memorable",
+      "t0": 66.168,
+      "t1": 66.571,
+      "conf": 0.545,
+      "is_filler": false
+    },
+    {
+      "i": 56,
+      "text": "for",
+      "t0": 66.591,
+      "t1": 66.712,
+      "conf": 0.859,
+      "is_filler": false
+    },
+    {
+      "i": 57,
+      "text": "me.",
+      "t0": 66.732,
+      "t1": 66.893,
+      "conf": 0.907,
+      "is_filler": false
+    }
+  ],
+  "pauses": [
+    {
+      "t0": 5.3,
+      "t1": 9.203,
+      "dur": 3.9029999999999996,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 10.103,
+      "t1": 12.004,
+      "dur": 1.9009999999999998,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 12.505,
+      "t1": 13.265,
+      "dur": 0.7599999999999998,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 16.928,
+      "t1": 19.65,
+      "dur": 2.7219999999999978,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 20.25,
+      "t1": 21.271,
+      "dur": 1.0210000000000008,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 22.332,
+      "t1": 22.832,
+      "dur": 0.5,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 22.932,
+      "t1": 23.352,
+      "dur": 0.4200000000000017,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 23.933,
+      "t1": 25.474,
+      "dur": 1.5410000000000004,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 26.274,
+      "t1": 26.655,
+      "dur": 0.3810000000000002,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 27.355,
+      "t1": 27.916,
+      "dur": 0.5609999999999999,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 28.256,
+      "t1": 28.836,
+      "dur": 0.5799999999999983,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 29.296,
+      "t1": 31.118,
+      "dur": 1.8219999999999992,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 31.398,
+      "t1": 33.346,
+      "dur": 1.9479999999999968,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 34.727,
+      "t1": 35.067,
+      "dur": 0.3400000000000034,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 36.248,
+      "t1": 38.008,
+      "dur": 1.7600000000000051,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 38.329,
+      "t1": 38.729,
+      "dur": 0.3999999999999986,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 39.289,
+      "t1": 39.589,
+      "dur": 0.29999999999999716,
+      "loc": "intra_clause"
+    },
+    {
+      "t0": 41.33,
+      "t1": 43.792,
+      "dur": 2.4620000000000033,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 45.212,
+      "t1": 46.773,
+      "dur": 1.561,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 48.254,
+      "t1": 50.515,
+      "dur": 2.261000000000003,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 52.256,
+      "t1": 53.357,
+      "dur": 1.100999999999999,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 59.62,
+      "t1": 64.214,
+      "dur": 4.594000000000001,
+      "loc": "inter_clause"
+    },
+    {
+      "t0": 65.0,
+      "t1": 66.168,
+      "dur": 1.1680000000000064,
+      "loc": "inter_clause"
+    }
+  ],
+  "frames": {
+    "step": 0.01,
+    "store": "sidecar",
+    "path": "/home/math-ra304-01/speech-assess/tests/fixtures/sidecar/p_narr_04.npz",
+    "sha256": "f4ced8467d14d00f32b6fa2dfe91b8c4d13c7c6bf71b10f31780fdf2d39871b6",
+    "arrays": [
+      "f0_hz",
+      "voiced",
+      "intensity_db"
+    ]
+  },
+  "units_adapter": "as_unit_en_v0_prelim",
+  "units": [
+    {
+      "id": "u1",
+      "type": "AS-unit",
+      "t0": 4.96,
+      "t1": 5.3,
+      "token_range": [
+        0,
+        1
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u2",
+      "type": "AS-unit",
+      "t0": 9.203,
+      "t1": 10.103,
+      "token_range": [
+        1,
+        4
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u3",
+      "type": "AS-unit",
+      "t0": 12.004,
+      "t1": 12.505,
+      "token_range": [
+        4,
+        5
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u4",
+      "type": "AS-unit",
+      "t0": 13.265,
+      "t1": 16.928,
+      "token_range": [
+        5,
+        13
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u5",
+      "type": "AS-unit",
+      "t0": 19.65,
+      "t1": 20.25,
+      "token_range": [
+        13,
+        16
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u6",
+      "type": "AS-unit",
+      "t0": 21.271,
+      "t1": 22.332,
+      "token_range": [
+        16,
+        18
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u7",
+      "type": "AS-unit",
+      "t0": 22.832,
+      "t1": 23.933,
+      "token_range": [
+        18,
+        20
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u8",
+      "type": "AS-unit",
+      "t0": 25.474,
+      "t1": 27.355,
+      "token_range": [
+        20,
+        26
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u9",
+      "type": "AS-unit",
+      "t0": 27.916,
+      "t1": 28.256,
+      "token_range": [
+        26,
+        28
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u10",
+      "type": "AS-unit",
+      "t0": 28.836,
+      "t1": 29.296,
+      "token_range": [
+        28,
+        29
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u11",
+      "type": "AS-unit",
+      "t0": 31.118,
+      "t1": 31.398,
+      "token_range": [
+        29,
+        30
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u12",
+      "type": "AS-unit",
+      "t0": 33.346,
+      "t1": 36.248,
+      "token_range": [
+        30,
+        33
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u13",
+      "type": "AS-unit",
+      "t0": 38.008,
+      "t1": 41.33,
+      "token_range": [
+        33,
+        37
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u14",
+      "type": "AS-unit",
+      "t0": 43.792,
+      "t1": 45.212,
+      "token_range": [
+        37,
+        38
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u15",
+      "type": "AS-unit",
+      "t0": 46.773,
+      "t1": 48.254,
+      "token_range": [
+        38,
+        39
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u16",
+      "type": "AS-unit",
+      "t0": 50.515,
+      "t1": 52.256,
+      "token_range": [
+        39,
+        44
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u17",
+      "type": "AS-unit",
+      "t0": 53.357,
+      "t1": 59.62,
+      "token_range": [
+        44,
+        52
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u18",
+      "type": "AS-unit",
+      "t0": 64.214,
+      "t1": 65.0,
+      "token_range": [
+        52,
+        55
+      ],
+      "clauses": 1,
+      "tense": []
+    },
+    {
+      "id": "u19",
+      "type": "AS-unit",
+      "t0": 66.168,
+      "t1": 66.893,
+      "token_range": [
+        55,
+        58
+      ],
+      "clauses": 1,
+      "tense": []
+    }
+  ],
+  "speaker_ref": {
+    "f0_median_hz": 119.18102735487818,
+    "f0_iqr_st": 3.133936156449977,
+    "src": "self_session"
+  }
+}
