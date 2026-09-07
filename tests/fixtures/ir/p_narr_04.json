@@ -1,7 +1,7 @@
 {
   "ir_version": "1.0",
   "response_id": "p_narr_04",
-  "created_at": "2026-09-05T11:22:34.464778+09:00",
+  "created_at": "2026-09-07T19:18:15.641510+09:00",
   "lang": "en-US",
   "prompt": {
     "id": "p_narr_04",
@@ -625,7 +625,7 @@
       "t0": 65.0,
       "t1": 66.168,
       "dur": 1.1680000000000064,
-      "loc": "inter_clause"
+      "loc": "intra_clause"
     }
   ],
   "frames": {
@@ -639,7 +639,7 @@
       "intensity_db"
     ]
   },
-  "units_adapter": "as_unit_en_v0_prelim",
+  "units_adapter": "as_unit_en_v0",
   "units": [
     {
       "id": "u1",
@@ -650,7 +650,7 @@
         0,
         1
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -662,7 +662,7 @@
         1,
         4
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -674,7 +674,7 @@
         4,
         5
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -687,7 +687,9 @@
         13
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u5",
@@ -699,7 +701,9 @@
         16
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u6",
@@ -710,7 +714,7 @@
         16,
         18
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -722,7 +726,7 @@
         18,
         20
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -735,7 +739,9 @@
         26
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u9",
@@ -746,7 +752,7 @@
         26,
         28
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -758,7 +764,7 @@
         28,
         29
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -770,7 +776,7 @@
         29,
         30
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -782,7 +788,7 @@
         30,
         33
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -794,7 +800,7 @@
         33,
         37
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -806,7 +812,7 @@
         37,
         38
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -818,7 +824,7 @@
         38,
         39
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -831,7 +837,9 @@
         44
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u17",
@@ -843,31 +851,23 @@
         52
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u18",
       "type": "AS-unit",
       "t0": 64.214,
-      "t1": 65.0,
-      "token_range": [
-        52,
-        55
-      ],
-      "clauses": 1,
-      "tense": []
-    },
-    {
-      "id": "u19",
-      "type": "AS-unit",
-      "t0": 66.168,
       "t1": 66.893,
       "token_range": [
-        55,
+        52,
         58
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     }
   ],
   "speaker_ref": {

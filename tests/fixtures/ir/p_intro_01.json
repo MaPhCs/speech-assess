@@ -1,7 +1,7 @@
 {
   "ir_version": "1.0",
   "response_id": "p_intro_01",
-  "created_at": "2026-09-05T11:22:32.748159+09:00",
+  "created_at": "2026-09-07T19:18:13.733358+09:00",
   "lang": "en-US",
   "prompt": {
     "id": "p_intro_01",
@@ -175,7 +175,7 @@
       "t0": 19.867,
       "t1": 22.528,
       "dur": 2.660999999999998,
-      "loc": "inter_clause"
+      "loc": "intra_clause"
     }
   ],
   "frames": {
@@ -189,7 +189,7 @@
       "intensity_db"
     ]
   },
-  "units_adapter": "as_unit_en_v0_prelim",
+  "units_adapter": "as_unit_en_v0",
   "units": [
     {
       "id": "u1",
@@ -200,7 +200,7 @@
         0,
         1
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -212,7 +212,7 @@
         1,
         2
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -224,7 +224,7 @@
         2,
         4
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -236,7 +236,7 @@
         4,
         5
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -248,7 +248,7 @@
         5,
         6
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -260,7 +260,7 @@
         6,
         8
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     },
     {
@@ -273,30 +273,20 @@
         10
       ],
       "clauses": 1,
-      "tense": []
+      "tense": [
+        "present"
+      ]
     },
     {
       "id": "u8",
       "type": "AS-unit",
       "t0": 18.706,
-      "t1": 19.867,
-      "token_range": [
-        10,
-        12
-      ],
-      "clauses": 1,
-      "tense": []
-    },
-    {
-      "id": "u9",
-      "type": "AS-unit",
-      "t0": 22.528,
       "t1": 23.009,
       "token_range": [
-        12,
+        10,
         13
       ],
-      "clauses": 1,
+      "clauses": 0,
       "tense": []
     }
   ],

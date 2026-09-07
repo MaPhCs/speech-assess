@@ -67,6 +67,6 @@ def test_frames_sidecar_exists_and_matches_hash(ir: IR):
     assert len(data["intensity_db"]) == n
 
 
-def test_units_adapter_is_prelim(ir: IR):
-    # M4 전까지는 잠정본이어야 한다 (CLAUDE.md §10, 2026-09-05)
-    assert ir.units_adapter == "as_unit_en_v0_prelim"
+def test_units_adapter_is_real_v0(ir: IR):
+    # M4에서 잠정본(as_unit_en_v0_prelim)을 실 구현으로 교체 (CLAUDE.md §10, 2026-09-08)
+    assert ir.units_adapter == "as_unit_en_v0"

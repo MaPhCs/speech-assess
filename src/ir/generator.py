@@ -10,6 +10,10 @@
     (원본을 가리키면 재현 시 또 DC를 제거해야 하는데 그 절차가 IR 안에 기록돼 있지 않다).
   - 캐시는 기본 off (IRCache(enabled=False)). 쉼 임계값·필러 사전 버전이 캐시 키에 없어서
     설정을 바꿔도 옛 결과가 나올 수 있음 (Fable 5.1 M1 리뷰 §2) — M6 배치 처리에서만 명시적으로 켠다.
+
+M4(2026-09-08) 업데이트: units 어댑터를 M1의 잠정본(as_unit_en_v0_prelim, 쉼 경계만 사용)에서
+실 구현(as_unit_en_v0, spaCy 의존구문분석)으로 교체. units_adapter 이름이 바뀌므로 캐시 키가
+자동으로 달라져 기존 캐시와 섞이지 않는다. M1 fixture 3건도 이 커밋에서 재생성함.
 """
 from __future__ import annotations
 
@@ -20,8 +24,8 @@ from pathlib import Path
 
 import soundfile as sf
 
-from src.adapters.units.as_unit_en_v0_prelim import ADAPTER_NAME as UNITS_ADAPTER_NAME
-from src.adapters.units.as_unit_en_v0_prelim import assign_pause_loc, segment
+from src.adapters.units.as_unit_en_v0 import ADAPTER_NAME as UNITS_ADAPTER_NAME
+from src.adapters.units.as_unit_en_v0 import assign_pause_loc, segment
 from src.align.whisperx_align import WhisperXBackend
 from src.ir import audio_quality
 from src.ir.audio_io import load_and_clean
