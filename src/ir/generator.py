@@ -27,6 +27,7 @@ from src.ir import audio_quality
 from src.ir.audio_io import load_and_clean
 from src.ir.cache import IRCache, compute_cache_key
 from src.ir.fillers import is_filler
+from src.config import load_pipeline_config
 from src.ir.frames import extract_and_save
 from src.ir.schema import IR, AsrBlock, AudioBlock, Pause, PromptBlock, SpeakerRef, Token
 
@@ -50,10 +51,14 @@ def generate_ir(
     filler_set: set[str],
     noise_floor_rms: float,
     paths: GeneratorPaths,
-    pause_threshold_sec: float = 0.25,
+    pause_threshold_sec: float | None = None,
     lang: str = "en-US",
     use_cache: bool = False,
 ) -> IR:
+    if pause_threshold_sec is None:
+        # configs/pipeline.yaml이 지금까지 문서용으로만 있고 실제로 안 읽혀서 값이 하드코딩돼
+        # 있던 걸 M3에서 바로잡음 (동일 값 0.25라 기존 fixture 재생성 불필요).
+        pause_threshold_sec = load_pipeline_config()["pauses"]["boundary_threshold_sec"]
     cleaned = load_and_clean(raw_audio_path)
 
     # 안정 경로에 DC-제거 파형 저장 (원본 임시 경로가 사라져도 R3가 성립하도록 — Fable 5.1 §2-③)
