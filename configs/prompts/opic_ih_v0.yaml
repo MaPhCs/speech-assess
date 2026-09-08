@@ -1,0 +1,136 @@
+# M5 과제 생성기 v0 — 연습 루프용 20문항 (CLAUDE.md §7 M5)
+#
+# 앞 10개(p_intro_01 ~ p_opinion_10)는 configs/prompts/baseline_v0.yaml과 동일 —
+# id/문항을 그대로 재사용한다(§5 결정: "baseline_v0.yaml 10문항을 M5 전반부로 재사용").
+# 뒤 10개(p_narr_11 ~ p_narr_20)가 M5 신규분. 설계 근거는 baseline_v0.yaml과 동일
+# (CLAUDE.md §1-1: 문장→문단 / 현재→3시제 / 회피→복잡화).
+#
+# IR 반영: id / text / task_type / target_level 4개만 IR.prompt로 복사된다.
+
+set_id: opic_ih_v0
+lang: en-US
+created: 2026-09-08
+recording_order: free   # baseline과 달리 순서 제약 없음 — 연습 루프는 매번 무작위/선택 가능
+
+prompts:
+  - id: p_intro_01
+    text: "Let's start the interview. Tell me about yourself."
+    task_type: self_introduction
+    target_level: IM
+    elicits: [present]
+
+  - id: p_desc_02
+    text: "Describe the place where you live in detail. What does it look like, and which room do you spend the most time in?"
+    task_type: describe_place
+    target_level: IM
+    elicits: [present]
+
+  - id: p_habit_03
+    text: "Tell me what you usually do on a typical weekday, from the moment you wake up until you go to bed."
+    task_type: describe_routine
+    target_level: IM
+    elicits: [present]
+
+  - id: p_narr_04
+    text: "Think about a memorable trip you took. Tell me where you went, who you went with, and what you did there."
+    task_type: narrate_past_simple
+    target_level: IH
+    elicits: [past]
+
+  - id: p_narr_05
+    text: "Tell me about a problem you had while traveling and how you solved it. What exactly happened, and how did the situation turn out in the end?"
+    task_type: narrate_past_complication
+    target_level: IH
+    elicits: [past]
+
+  - id: p_compare_06
+    text: "How has the way you spend your free time changed over the past five years? Compare what you used to do then with what you do now."
+    task_type: compare_past_present
+    target_level: IH
+    elicits: [past, present]
+
+  - id: p_future_07
+    text: "Tell me about something you are planning to do in the next year. What are your plans, and how are you preparing for it?"
+    task_type: describe_future_plan
+    target_level: IH
+    elicits: [future, present]
+
+  - id: p_rp_08
+    text: "I am going to give you a situation and ask you to act it out. You want to sign up for a class at a community center. Call them and ask three or four questions to get the information you need."
+    task_type: roleplay_request
+    target_level: IH
+    elicits: [present, future]
+
+  - id: p_rp_09
+    text: "I am sorry, but there is a problem I need you to resolve. The class you signed up for has been canceled at the last minute. Call the center, explain the situation, and propose two or three alternatives."
+    task_type: roleplay_problem_solution
+    target_level: IH
+    elicits: [past, present, future]
+
+  - id: p_opinion_10
+    text: "Many people say that remote work has changed the way colleagues build relationships with each other. What is your opinion on this? Explain your view and give reasons to support it."
+    task_type: opinion_abstract
+    target_level: AL
+    elicits: [present]
+
+  # --- M5 신규 10개 ---
+
+  - id: p_narr_11
+    text: "Tell me about a difficult challenge you faced at work or school. What happened, and how did you deal with it?"
+    task_type: narrate_past_challenge
+    target_level: IH
+    elicits: [past]
+
+  - id: p_desc_12
+    text: "Explain how to make your favorite dish, step by step, as if you were teaching someone who has never cooked it before."
+    task_type: describe_process
+    target_level: IM
+    elicits: [present]
+
+  - id: p_compare_13
+    text: "Compare the city or town where you grew up with the place you live in now. What is different, and what has stayed the same?"
+    task_type: compare_places
+    target_level: IH
+    elicits: [past, present]
+
+  - id: p_habit_14
+    text: "Tell me about a habit you would like to change. Why do you want to change it, and what have you tried so far?"
+    task_type: describe_habit_change
+    target_level: IH
+    elicits: [present]
+
+  - id: p_future_15
+    text: "Describe a long-term goal you are working toward. What steps are you taking to reach it, and what do you expect to be doing five years from now?"
+    task_type: describe_goal
+    target_level: IH
+    elicits: [future, present]
+
+  - id: p_narr_16
+    text: "Tell me about a time when someone helped you out of a difficult situation, or a time when you helped someone else. What happened?"
+    task_type: narrate_past_help
+    target_level: IH
+    elicits: [past]
+
+  - id: p_rp_17
+    text: "I am going to give you a situation. You bought a product online that arrived broken. Call customer service, explain the problem, and ask for a refund or replacement."
+    task_type: roleplay_complaint
+    target_level: IH
+    elicits: [present, future]
+
+  - id: p_rp_18
+    text: "There is a scheduling conflict at work. Call a colleague, explain that you need to change the time of a shared meeting, and agree on a new time together."
+    task_type: roleplay_negotiation
+    target_level: IH
+    elicits: [present, future]
+
+  - id: p_opinion_19
+    text: "Some people think smartphones have made face-to-face communication worse, while others disagree. What is your opinion, and why?"
+    task_type: opinion_abstract
+    target_level: IH
+    elicits: [present]
+
+  - id: p_narr_20
+    text: "Tell me about a time your travel plans were suddenly disrupted. What was the original plan, what went wrong, and what are you doing differently to prepare for next time?"
+    task_type: narrate_past_complication_advanced
+    target_level: IH
+    elicits: [past, present, future]

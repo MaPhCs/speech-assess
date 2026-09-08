@@ -1,0 +1,30 @@
+# opic_ih_v1 루브릭 (CLAUDE.md §4.4 예시를 그대로 실제 파일로 만든 것).
+#
+# lo/hi는 추측치다 — M6에서 S&I 점수대 분포의 백분위로 교체하는 게 목적이다(§4.4).
+# 지금 여기서 실측(fixture 3건)에 맞춰 조정하지 않는다 — 그건 M6의 일이지 M5의 일이 아니다.
+
+rubric_id: opic_ih_v1
+lang: en
+dimensions:
+  - id: discourse_range
+    weight: 0.35
+    features:
+      - {name: discourse.clauses_per_unit, dir: up, lo: 1.0, hi: 2.4}
+      - {name: discourse.tense_coverage, dir: up, lo: 0.33, hi: 1.0}
+
+  - id: fluency
+    weight: 0.30
+    features:
+      - {name: fluency.mlr_sec, dir: up, lo: 2.0, hi: 7.0}
+      - {name: fluency.filler_per_min, dir: down, lo: 2.0, hi: 14.0}
+
+  - id: content
+    weight: 0.35
+    judge:
+      prompt_ref: rubrics/prompts/opic_content.md
+      criteria: [task_completion, elaboration, coherence]
+
+validity:
+  min_duration_sec: 20
+  min_tokens: 30
+  min_asr_conf: 0.65

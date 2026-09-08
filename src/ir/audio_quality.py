@@ -33,6 +33,16 @@ def noise_floor_rms(roomtone_native: np.ndarray, sr: int) -> float:
     return float(np.median(_frame_rms(roomtone_native, sr)))
 
 
+def estimate_noise_floor_from_response(native_audio: np.ndarray, sr: int) -> float:
+    """roomtone 파일이 없을 때(M5 연습 루프처럼 매번 따로 녹음하기 어려운 경우)의 폴백 —
+    응답 자체에서 가장 조용한 프레임들(하위 10%)을 노이즈 플로어로 근사한다.
+    build_fixtures.py처럼 진짜 roomtone.wav가 있으면 그쪽이 더 정확하니 그걸 쓸 것."""
+    fr = _frame_rms(native_audio, sr)
+    if fr.size == 0:
+        raise ValueError("프레임이 하나도 없음 — 노이즈 플로어 추정 불가")
+    return float(np.percentile(fr, 10))
+
+
 def estimate(native_audio: np.ndarray, sr: int, noise_floor: float) -> tuple[float, float, float]:
     """(snr_db, speech_activity_ratio, clipping_ratio) 반환."""
     fr = _frame_rms(native_audio, sr)
