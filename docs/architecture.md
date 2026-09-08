@@ -1,11 +1,11 @@
-# 전체 파이프라인 구조 (구현 기준, M0~M5)
+# 전체 파이프라인 구조 (구현 기준, M0~M7)
 
 > 이 문서는 "왜 이렇게 설계했나"를 다루지 않는다 — 그건 `CLAUDE.md`(SSOT)와
 > `docs/IR-spec-v1.0.md`의 몫이다. 여기서는 **지금 코드가 실제로 어디에 뭘로
 > 구현돼 있고 어떻게 연결되는지**만 다룬다. 결정의 근거가 궁금하면 CLAUDE.md §10
 > 결정 로그를 봐라 — 여기엔 안 옮겨 적는다(중복 방지).
 >
-> 최종 갱신: M6 완료 시점(2026-09-08). 새 마일스톤이 구조를 바꾸면 이 문서도 갱신할 것.
+> 최종 갱신: M7 완료 시점(2026-09-08). 새 마일스톤이 구조를 바꾸면 이 문서도 갱신할 것.
 
 ---
 
@@ -19,11 +19,14 @@ flowchart TD
     C --> D1["FluencyTemporalExtractor<br/>src/extractors/fluency.py"]
     C --> D2["DiscourseExtractor<br/>src/extractors/discourse.py"]
     C --> D3["ContentJudgeExtractor<br/>src/extractors/content.py"]
+    C --> D4["ProsodyExtractor<br/>src/extractors/prosody.py"]
     D3 -.uses.-> L["LLMBackend<br/>src/llm/"]
+    D4 -.reads npz.-> F["ir.frames 사이드카"]
 
     D1 --> E["features: dict[str,float]"]
     D2 --> E
     D3 --> E
+    D4 --> E
 
     C --> G["① gate.evaluate()<br/>src/scoring/gate.py"]
     G -- FAIL --> R0["리포트: 점수 없음"]
@@ -38,7 +41,8 @@ flowchart TD
 핵심 불변식(IR-spec §5): **생산자(정렬 계층)와 소비자(추출기)는 IR을 통해서만 통신한다.**
 추출기는 원본 오디오나 WhisperX/spaCy를 직접 건드리지 않는다 — 전부 `generator.py`가
 끝낸 뒤의 frozen IR만 본다. 예외는 `requires: {"audio"}`를 선언하는 오디오 추출기뿐인데,
-지금까지(M2/M4/M5) 만든 추출기 셋은 전부 IR-only다.
+지금까지(M2/M4/M5/M7) 만든 추출기 넷은 전부 IR-only다 — M7의 prosody 추출기도 원본
+오디오가 아니라 `ir.frames`(이미 IR의 일부인 npz 사이드카)만 읽는다.
 
 ---
 
@@ -93,10 +97,17 @@ class Extractor(Protocol):
 | `fluency.FluencyTemporalExtractor` | `fluency.temporal` | `{"tokens","pauses"}` | `fluency.mlr_sec`, `filler_per_min`, `pause_rate`, `articulation_rate` | `ir.units` 안 씀(§ 아래 참고) |
 | `discourse.DiscourseExtractor` | `discourse.as_unit` | `{"units"}` | `discourse.clauses_per_unit`, `tense_coverage` | `ir.units_adapter != "as_unit_en_v0"`면 명시적 실패 |
 | `content.ContentJudgeExtractor` | `content.judge` | `{"prompt","tokens"}` | `content.task_completion`, `elaboration`, `coherence` | 유일하게 `__init__(backend)`가 필요 — LLM 호출이라 |
+| `prosody.ProsodyExtractor` | `prosody.f0_intensity` | `{"frames","units","speaker_ref"}` | `prosody.f0_range_st`, `falling_terminal_ratio`, `intensity_variability` | **`ir.frames` npz를 실제로 여는 유일한 추출기**(나머지는 토큰/유닛만 씀). F0는 화자 median 기준 반음으로 정규화 |
 
 **의도적 설계**: fluency 추출기는 `ir.units`를 전혀 참조하지 않는다 — `ir.pauses`만으로
 직접 run을 구성한다. units_adapter가 M1→M4로 바뀌어도(그리고 앞으로 또 바뀌어도) fluency
 추출기는 영향받지 않는다.
+
+**`ProsodyExtractor`는 아직 채점 체인에 안 물려 있다**: `configs/rubrics/opic_ih_v1.yaml`에
+prosody 차원 자체가 없다(discourse_range/fluency/content 셋만 가중치 1.0을 채움) —
+CLAUDE.md §7의 M7 범위가 "추출기 구현"까지지 "루브릭에 반영"은 아니라서다. `practice.py`
+리포트에는 지금 prosody 지표가 안 나온다 — 넣으려면 rubric yaml에 차원을 추가하고
+`score_response()`에 추출기 호출을 더해야 한다.
 
 **`ContentJudgeExtractor`만 다른 패턴**: `requires`에 `"prompt"`가 들어가고(문항 텍스트가
 필요), 생성자가 `LLMBackend`를 받는다. `backend.name`이 `"local."`로 시작하면
