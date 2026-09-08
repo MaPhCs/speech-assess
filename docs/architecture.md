@@ -5,7 +5,7 @@
 > 구현돼 있고 어떻게 연결되는지**만 다룬다. 결정의 근거가 궁금하면 CLAUDE.md §10
 > 결정 로그를 봐라 — 여기엔 안 옮겨 적는다(중복 방지).
 >
-> 최종 갱신: M5 완료 시점(2026-09-08). 새 마일스톤이 구조를 바꾸면 이 문서도 갱신할 것.
+> 최종 갱신: M6 완료 시점(2026-09-08). 새 마일스톤이 구조를 바꾸면 이 문서도 갱신할 것.
 
 ---
 
@@ -185,7 +185,27 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 
 ---
 
-## 8. 테스트 구조 — `tests/`
+## 8. S&I 코퍼스 인제스트 — `src/corpus/`, M6 스크립트
+
+`~/sandi_workspace/`(S&I Corpus 2025)는 **읽기 전용으로만 참조**한다 — SANDI의 conda
+환경이나 `baseline-pipeline/` 코드는 전혀 쓰지 않는다(HANDOFF.md §3).
+
+| 파일 | 역할 |
+|---|---|
+| `src/corpus/sandi.py` | `reference-materials/`의 flist(`fileID→경로`)/STM(`fileID 채널 화자 t0 t1 <태그> 텍스트`)/marks(`제출자ID→점수`) 파서. `submission_id_from_file_id()`가 `"...-P10005"→"...-P1"` 이전까지를 제출자 ID로 뽑음 |
+| `scripts/units_f1_eval.py` | `as_unit_en_v0` 경계 vs `stms/dev-asr.stm`(시간 기반) F1. `--save_cache`/`--cache_file`로 ASR 재실행 없이 임계값 재실험 가능 |
+| `scripts/units_f1_wordindex.py` | 같은 검증을 `annotations/dev-trans-ref.json`의 단어 단위 `speech-unit-statement` 태그로 재실행(시간 오차 배제). `units_f1_eval.py`가 만든 캐시를 그대로 읽는다 |
+| `scripts/si_anchor_table.py` | `sla-marks/dev-sla-{part}.tsv` + 제출자별 파일 평균 지표로 상관계수·lo/hi 산출. **rubric yaml을 자동 갱신하지 않음** — 결과 보고 사람이 반영 여부 판단 |
+
+**M6 결론(2026-09-08, CLAUDE.md §10)**: units F1은 목표(0.7) 미달성 — 최고 0.369(단어
+인덱스 기준). 근본 원인은 임계값이 아니라 "쉼으로 먼저 자르고 그 안에서 절을 세는"
+알고리즘 구조 자체(파일당 우리 유닛 7.06개 vs S&I 2.87개, 2.5배 과분절) — 실제 개선은
+전체 발화를 통으로 파싱하는 v1 재설계가 필요하며 별도 과제로 미룸. `opic_ih_v1.yaml`의
+lo/hi는 dev-sla-P1 30명 실측으로 갱신됨(placeholder보다 훨씬 낮고 좁은 범위).
+
+---
+
+## 9. 테스트 구조 — `tests/`
 
 **"오디오 없이 테스트"(CLAUDE.md §5)가 실제로 성립하는 이유**: `tests/fixtures/ir/*.json`
 (frozen IR)과 `tests/fixtures/sidecar/*.npz`(frames)를 git에 커밋해뒀다. 테스트는 원본
@@ -209,7 +229,7 @@ wav나 GPU 없이 이 두 개만 로드해서 돈다 — `pytest tests/`가 3초
 
 ---
 
-## 9. 빠른 참조표 — "이거 바꾸려면 어디?"
+## 10. 빠른 참조표 — "이거 바꾸려면 어디?"
 
 | 바꾸고 싶은 것 | 위치 |
 |---|---|
