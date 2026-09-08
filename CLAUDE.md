@@ -202,8 +202,11 @@ speech-assess/
 │   ├── extractors/            # fluency.py prosody.py discourse.py content.py
 │   ├── llm/                   # backend.py api_anthropic.py local_exaone.py
 │   ├── scoring/               # gate.py subscore.py aggregate.py calibrate.py
-│   └── report/
+│   ├── report/                # html_report.py (M8)
+│   └── corpus/                # sandi.py — S&I reference-materials 파서 (M6)
 ├── scripts/                   # smoke_test.py si_anchor_table.py check_baseline.py record_baseline.*
+├── webapp/                    # server.py + templates/index.html — 로컬 웹 UI (사용자 관점,
+│                               #   CLI/practice.py와 분리된 진입점. M8 이후 추가)
 ├── tests/                     # fixture IR json으로 오디오 없이 테스트
 │   └── fixtures/ir/*.json  fixtures/sidecar/*.npz  # "frames/"란 이름은 .gitignore와 충돌하니 금지
 └── data/                      # audio/ ir/ frames/ baseline/  (gitignore)
@@ -270,6 +273,10 @@ speech-assess/
       개인 성공 기준(IH) 검증 가능. 단, RidgeCalibrator는 S&I dev-P1(마크 2.0~5.0) 표본만
       학습해서 IL 수준 종합점수 절대값은 아직 못 믿음(§10) — 재응시 성적과 비교해볼 좋은
       기회이자, 표본을 낮은 점수대까지 넓혀야 하는 이유이기도 함
+- [ ] **로컬 웹 UI 완료(2026-09-08)** — `python webapp/server.py`(먼저 `.env` 로드,
+      content judge까지 쓰려면) → `http://localhost:5000`. 문항 선택 → 녹음 →
+      저장 버튼 → 목록에서 평가 버튼 → 리포트. CLI(`practice.py`)는 개발/실험용으로
+      그대로 유지, 이건 매일 쓰는 사용자 관점 전용 (§10 참고)
 
 ## 10. 결정 로그
 
@@ -314,3 +321,6 @@ speech-assess/
 | 2026-09-08 | 계수 파일(configs/calibration/ridge_opic_ih_v1.json)은 코드가 아니라 데이터로 git 커밋 — RidgeCalibrator는 적용만 하고 학습은 안 함(sklearn을 런타임 의존성에서 뺌) | scripts/train_ridge_calibrator.py가 오프라인으로 1회 학습. 결과: discourse_range r=+0.568(개별 feature 상관보다 높음 — 두 feature 결합이 더 나은 예측자), fluency r=+0.078(약함, filler_per_min의 낮은 상관에 희석됨). 종합(가중평균) r=+0.560, n=30 |
 | 2026-09-08 | RidgeCalibrator 한계 실측 확인: raw_range 기반 외삽 경고로는 "학습 집단에 없던 하위 모집단"(우리 IL baseline < S&I dev-P1 최저 마크 2.0) 문제를 못 잡음 | normalize()가 원점수를 이미 [0,1]로 클램프해서 범위 체크가 사실상 상시 통과함(실측: raw_range가 우연히 [0,1] 전체를 덮음). IL 수준 화자의 종합점수 절대값은 표본을 낮은 점수대까지 넓히기 전엔 신뢰하지 말 것 — RidgeCalibrator/practice.py docstring에 명시 |
 | 2026-09-08 | M8 리포트 UI: `src/report/html_report.py` — 외부 CDN 없는 단일 정적 HTML(인라인 CSS), `practice.py --html_report` | CLAUDE.md §5가 처음부터 비워뒀던 `src/report/` 자리를 채움. Artifact가 아니라 로컬 프로젝트 파일로 구현(claude.ai 세션 산출물이 아니라 앱 자체 기능이라서) |
+| 2026-09-08 | M8 이후 추가: 로컬 웹 UI(`webapp/server.py` + Flask) — CLI(`practice.py`)와 완전히 분리된 "사용자 관점" 진입점, 둘 다 같은 `src/` 파이프라인 재사용 | 사용자가 "설계와 사용 관점을 구분해달라"고 명시적으로 요청 — 녹음 저장(버튼)과 채점 실행(버튼)을 별개 동작으로 분리. WhisperX/LLM 백엔드는 서버 시작이 아니라 **첫 평가 요청 시점**에 지연 로드(`_ensure_backends_loaded()`) — 서버를 띄워만 두고 안 쓰면 GPU 메모리를 안 잡아먹게 |
+| 2026-09-08 | webapp 녹음 저장 형식: 브라우저 MediaRecorder가 주는 webm을 ffmpeg로 wav 변환 후 저장 | soundfile이 webm/opus를 직접 못 읽음. 변환은 저장 시점 1회만 하고 이후 파이프라인은 기존 wav 경로 그대로 재사용 |
+| 2026-09-08 | webapp 라이브 검증(curl로 브라우저 없이): 저장→평가(content judge 포함, 3차원 전부)→리포트 조회→삭제 전부 성공. 자동 테스트(`tests/test_webapp.py`)는 ASR/LLM 로딩이 필요 없는 라우트만 커버(무거운 `/evaluate` 자체 로직은 라이브로만 확인, 404 분기만 유닛테스트) | 서버 프로세스를 `.env` 로드 없이 먼저 띄웠다가 content judge가 비활성인 걸 보고 재확인 — 각 프로세스는 자기 시작 시점의 환경변수만 가짐(이 세션의 다른 셸에서 나중에 source해도 이미 뜬 서버엔 영향 없음). print()에 `flush=True` 안 붙이면 파일로 리다이렉트했을 때 로그가 안 보이는 것도 이번에 확인 |

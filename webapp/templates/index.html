@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>speech-assess 연습 루프</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif; max-width: 700px;
+         margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.05rem; color: #444; margin-top: 2rem; }
+  select, button { font-size: 1rem; padding: 0.5rem 0.9rem; border-radius: 6px;
+                   border: 1px solid #ccc; cursor: pointer; background: #fff; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.primary { background: #1976d2; color: white; border: none; }
+  button.danger { background: #fff; color: #c62828; border: 1px solid #c62828; }
+  .prompt-text { background: #f5f5f5; border-radius: 8px; padding: 1rem; margin: 0.8rem 0;
+                  font-size: 1.05rem; min-height: 1.5em; }
+  .controls { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .rec-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+             background: #c62828; margin-right: 0.4rem; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+  td, th { padding: 0.5rem; border-bottom: 1px solid #eee; text-align: left; font-size: 0.92rem; }
+  .status-ok { color: #2e7d32; }
+  .status-fail { color: #c62828; }
+  .status-pending { color: #999; }
+  audio { width: 100%; margin-top: 0.5rem; }
+  .row-actions { display: flex; gap: 0.4rem; }
+</style>
+</head>
+<body>
+
+<h1>speech-assess 연습 루프</h1>
+
+<div class="controls">
+  <select id="promptSelect"></select>
+</div>
+<div class="prompt-text" id="promptText">문항을 선택하세요.</div>
+
+<div class="controls">
+  <button id="recordBtn" class="primary">🎙 녹음 시작</button>
+  <button id="stopBtn" disabled>⏹ 정지</button>
+  <span id="recIndicator" style="display:none"><span class="rec-dot"></span>녹음 중...</span>
+</div>
+
+<div id="previewArea" style="display:none">
+  <audio id="preview" controls></audio>
+  <div class="controls" style="margin-top:0.5rem">
+    <button id="saveBtn" class="primary">💾 저장</button>
+    <button id="discardBtn">다시 녹음</button>
+  </div>
+</div>
+
+<h2>저장된 녹음</h2>
+<table>
+  <thead><tr><th>문항</th><th>시각</th><th>상태</th><th></th></tr></thead>
+  <tbody id="recordingsTable"></tbody>
+</table>
+
+<script>
+let prompts = [];
+let mediaRecorder, chunks = [], recordedBlob = null, currentStream = null;
+
+async function loadPrompts() {
+  const res = await fetch('/api/prompts');
+  prompts = await res.json();
+  const sel = document.getElementById('promptSelect');
+  sel.innerHTML = prompts.map(p => `<option value="${p.id}">${p.id} — ${p.task_type}</option>`).join('');
+  sel.onchange = updatePromptText;
+  updatePromptText();
+}
+
+function updatePromptText() {
+  const id = document.getElementById('promptSelect').value;
+  const p = prompts.find(x => x.id === id);
+  document.getElementById('promptText').textContent = p ? p.text : '';
+}
+
+async function startRecording() {
+  currentStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  mediaRecorder = new MediaRecorder(currentStream);
+  chunks = [];
+  mediaRecorder.ondataavailable = e => chunks.push(e.data);
+  mediaRecorder.onstop = () => {
+    recordedBlob = new Blob(chunks, { type: 'audio/webm' });
+    document.getElementById('preview').src = URL.createObjectURL(recordedBlob);
+    document.getElementById('previewArea').style.display = 'block';
+    currentStream.getTracks().forEach(t => t.stop());
+  };
+  mediaRecorder.start();
+  document.getElementById('recordBtn').disabled = true;
+  document.getElementById('stopBtn').disabled = false;
+  document.getElementById('recIndicator').style.display = 'inline';
+  document.getElementById('previewArea').style.display = 'none';
+}
+
+function stopRecording() {
+  mediaRecorder.stop();
+  document.getElementById('recordBtn').disabled = false;
+  document.getElementById('stopBtn').disabled = true;
+  document.getElementById('recIndicator').style.display = 'none';
+}
+
+function discardRecording() {
+  recordedBlob = null;
+  document.getElementById('previewArea').style.display = 'none';
+}
+
+async function saveRecording() {
+  const promptId = document.getElementById('promptSelect').value;
+  const form = new FormData();
+  form.append('prompt_id', promptId);
+  form.append('audio', recordedBlob, 'recording.webm');
+
+  document.getElementById('saveBtn').disabled = true;
+  document.getElementById('saveBtn').textContent = '저장 중...';
+  const res = await fetch('/api/recordings', { method: 'POST', body: form });
+  document.getElementById('saveBtn').disabled = false;
+  document.getElementById('saveBtn').textContent = '💾 저장';
+
+  if (!res.ok) { alert('저장 실패: ' + (await res.text())); return; }
+  discardRecording();
+  await loadRecordings();
+}
+
+function fmtDim(dims) {
+  if (!dims) return '';
+  return Object.entries(dims).map(([k, v]) => `${k}=${v.toFixed(2)}`).join(', ');
+}
+
+async function loadRecordings() {
+  const res = await fetch('/api/recordings');
+  const records = await res.json();
+  const tbody = document.getElementById('recordingsTable');
+  tbody.innerHTML = records.slice().reverse().map(r => {
+    const when = new Date(r.created_at).toLocaleString();
+    let statusCell, actionCell;
+    if (!r.evaluated) {
+      statusCell = '<span class="status-pending">미평가</span>';
+      actionCell = `<button class="row-actions" onclick="evaluateRecording('${r.id}')">평가하기</button>`;
+    } else {
+      const g = r.result.gate;
+      const cls = g === 'PASS' ? 'status-ok' : (g === 'FAIL' ? 'status-fail' : 'status-pending');
+      const overall = r.result.overall != null ? r.result.overall.toFixed(3) : '-';
+      statusCell = `<span class="${cls}">${g}</span> 종합 ${overall}<br><small>${fmtDim(r.result.dims)}</small>`;
+      actionCell = `<a href="/reports/${r.id}" target="_blank">리포트 보기</a>`;
+    }
+    return `<tr>
+      <td>${r.prompt_id}</td>
+      <td>${when}</td>
+      <td>${statusCell}</td>
+      <td class="row-actions">
+        ${actionCell}
+        <button class="danger" onclick="deleteRecording('${r.id}')">삭제</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function evaluateRecording(id) {
+  event.target.disabled = true;
+  event.target.textContent = '채점 중... (모델 로딩 포함 최대 1분)';
+  const res = await fetch(`/api/recordings/${id}/evaluate`, { method: 'POST' });
+  if (!res.ok) { alert('평가 실패: ' + (await res.text())); }
+  await loadRecordings();
+}
+
+async function deleteRecording(id) {
+  if (!confirm('이 녹음을 삭제할까요?')) return;
+  await fetch(`/api/recordings/${id}`, { method: 'DELETE' });
+  await loadRecordings();
+}
+
+document.getElementById('recordBtn').onclick = startRecording;
+document.getElementById('stopBtn').onclick = stopRecording;
+document.getElementById('saveBtn').onclick = saveRecording;
+document.getElementById('discardBtn').onclick = discardRecording;
+
+loadPrompts();
+loadRecordings();
+</script>
+</body>
+</html>

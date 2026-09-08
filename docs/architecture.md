@@ -211,7 +211,40 @@ CLAUDE.md §5가 처음부터 비워뒀던 `src/report/` 자리를 이걸로 채
 
 ---
 
-## 8. S&I 코퍼스 인제스트 — `src/corpus/`, M6 스크립트
+## 8. 로컬 웹 UI — `webapp/` (M8 이후)
+
+`scripts/practice.py`(CLI, 개발/실험용)와 완전히 분리된 **사용자 관점** 진입점.
+둘 다 내부적으로 같은 `src/` 파이프라인(`generate_ir` → 추출기 → `score_response` →
+`html_report`)을 그대로 재사용한다 — 파이프라인 로직이 두 곳에 안 흩어짐.
+
+```
+webapp/
+├── server.py             Flask 앱. python webapp/server.py 로 실행, :5000
+└── templates/index.html  단일 페이지(문항 선택/녹음/저장/평가/리포트 링크)
+```
+
+| 라우트 | 동작 |
+|---|---|
+| `GET /` | `templates/index.html` 서빙 |
+| `GET /api/prompts` | `configs/prompts/opic_ih_v0.yaml` 20문항을 JSON으로 |
+| `POST /api/recordings` | 브라우저 MediaRecorder가 보낸 webm을 ffmpeg로 wav 변환 후 `data/recordings/`에 저장, `index.json`(DB 없이 단순 JSON 목록)에 기록 |
+| `POST /api/recordings/<id>/evaluate` | **평가 버튼.** `generate_ir` + `score_response`(`load_calibrator()`로 ridge 자동 적용) 실행, `data/reports/<id>.html` 저장 |
+| `GET /reports/<id>` | 저장된 HTML 리포트 서빙 |
+| `DELETE /api/recordings/<id>` | wav+리포트+인덱스 항목 삭제 |
+
+**WhisperX/LLM 백엔드는 서버 시작이 아니라 첫 `/evaluate` 호출 시점에 지연 로드**한다
+(`server.py:_ensure_backends_loaded()`) — 서버를 띄워만 두고 안 쓸 때 GPU 메모리를
+안 잡아먹게. `.env`를 로드한 셸에서 서버를 띄워야 content judge(api.anthropic)가
+활성화된다 — 안 그러면 discourse/fluency 두 차원만 나온다(조용히 무시되지 않고
+서버 콘솔에 "content judge 비활성" 로그가 뜬다).
+
+`tests/test_webapp.py`는 ASR/LLM 로딩이 필요 없는 라우트만 자동 테스트한다(저장/삭제/
+404/prompts 목록) — `/evaluate` 자체의 무거운 로직은 2026-09-08에 curl로 라이브 확인
+(CLAUDE.md §10), pytest에는 없다.
+
+---
+
+## 9. S&I 코퍼스 인제스트 — `src/corpus/`, M6 스크립트
 
 `~/sandi_workspace/`(S&I Corpus 2025)는 **읽기 전용으로만 참조**한다 — SANDI의 conda
 환경이나 `baseline-pipeline/` 코드는 전혀 쓰지 않는다(HANDOFF.md §3).
@@ -232,7 +265,7 @@ lo/hi는 dev-sla-P1 30명 실측으로 갱신됨(placeholder보다 훨씬 낮고
 
 ---
 
-## 9. 테스트 구조 — `tests/`
+## 10. 테스트 구조 — `tests/`
 
 **"오디오 없이 테스트"(CLAUDE.md §5)가 실제로 성립하는 이유**: `tests/fixtures/ir/*.json`
 (frozen IR)과 `tests/fixtures/sidecar/*.npz`(frames)를 git에 커밋해뒀다. 테스트는 원본
@@ -256,7 +289,7 @@ wav나 GPU 없이 이 두 개만 로드해서 돈다 — `pytest tests/`가 3초
 
 ---
 
-## 10. 빠른 참조표 — "이거 바꾸려면 어디?"
+## 11. 빠른 참조표 — "이거 바꾸려면 어디?"
 
 | 바꾸고 싶은 것 | 위치 |
 |---|---|
