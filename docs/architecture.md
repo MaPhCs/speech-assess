@@ -1,11 +1,12 @@
-# 전체 파이프라인 구조 (구현 기준, M0~M7)
+# 전체 파이프라인 구조 (구현 기준, M0~M8)
 
 > 이 문서는 "왜 이렇게 설계했나"를 다루지 않는다 — 그건 `CLAUDE.md`(SSOT)와
 > `docs/IR-spec-v1.0.md`의 몫이다. 여기서는 **지금 코드가 실제로 어디에 뭘로
 > 구현돼 있고 어떻게 연결되는지**만 다룬다. 결정의 근거가 궁금하면 CLAUDE.md §10
 > 결정 로그를 봐라 — 여기엔 안 옮겨 적는다(중복 방지).
 >
-> 최종 갱신: M7 완료 시점(2026-09-08). 새 마일스톤이 구조를 바꾸면 이 문서도 갱신할 것.
+> 최종 갱신: M8 완료 시점(2026-09-08, CLAUDE.md §7의 M0~M8 전 마일스톤 완료).
+> 새 작업이 구조를 바꾸면 이 문서도 갱신할 것.
 
 ---
 
@@ -146,13 +147,20 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 | ① 유효성 게이트 | `gate.py:evaluate(ir, validity)` | `GateResult(status, reasons)`. FAIL = `validity`의 `min_duration_sec`/`min_tokens`/`min_asr_conf` 미달. DEGRADED = `snr_db<15` 또는 `clipping_ratio>0`(FAIL 아닐 때만) |
 | ② 소점수 | `subscore.py:normalize(value, lo, hi, dir)` | `clamp((x-lo)/(hi-lo),0,1)`, `dir="down"`이면 `1-x` |
 | ③ 차원 점수 | `pipeline.py:_dimension_score(dim_cfg, features)` | `features:` 있으면 소점수 평균, `judge:` 있으면 해당 criteria들의 평균 |
-| ④ 보정 | `calibrate.py:IdentityCalibrator` | `.apply()`는 그대로 반환, `.provenance()`는 `"identity"`. M6 전까지 이것만 존재(anti-goal §8-3) |
+| ④ 보정 | `calibrate.py:IdentityCalibrator` / `RidgeCalibrator` | Identity는 그대로 반환. `RidgeCalibrator`(M8)는 차원별 독립 1피처 ridge(`configs/calibration/ridge_opic_ih_v1.json`에서 slope/intercept 로드) — 계수 없는 차원(content)은 identity 폴백. `calibrate.py:load_calibrator()`가 계수 파일 있으면 ridge, 없으면 identity를 고른다 |
 | ⑤ 리포트 | `pipeline.py:score_response()` | 전부 오케스트레이션. 반환 dict 구조는 아래 |
 
 `score_response(ir, rubric=None, llm_backend=None, calibrator=None) -> dict`가 진입점.
 `rubric`을 안 주면 `load_rubric()`이 `configs/rubrics/opic_ih_v1.yaml`을 읽는다.
+`calibrator`를 안 주면 `IdentityCalibrator()`가 기본값 — `practice.py`는 명시적으로
+`load_calibrator()`를 넘겨서 ridge가 있으면 그걸 쓴다.
 `llm_backend`가 `None`이면 **content 차원은 계산을 건너뛰고** `missing_dims`에 기록하며,
 `overall`은 남은 차원 가중치로 재정규화된다(조용히 0점 처리 안 함).
+
+**RidgeCalibrator 계수는 `scripts/train_ridge_calibrator.py`가 오프라인으로 학습**한다
+(`scripts/si_anchor_table.py --save_cache`가 만든 제출자별 feature+마크 캐시 입력) —
+런타임(`RidgeCalibrator` 클래스 자체)은 sklearn을 안 쓰고 JSON만 읽는다. 한계는
+`RidgeCalibrator` docstring 참고(S&I dev-P1 표본에 없는 낮은 점수대 화자에겐 외삽).
 
 반환 dict의 모양:
 ```python
@@ -169,6 +177,11 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 }
 ```
 
+**리포트 UI (M8)**: `src/report/html_report.py:render_html(report)`가 이 dict를 받아
+외부 CDN 없는 단일 정적 HTML 문자열을 만든다(`write_html_report()`는 파일로 저장).
+CLAUDE.md §5가 처음부터 비워뒀던 `src/report/` 자리를 이걸로 채움. `practice.py
+--html_report <경로>`가 호출부.
+
 ---
 
 ## 6. 설정 파일 지도 — `configs/`
@@ -179,8 +192,9 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 | `fillers.en.yaml` | `src/ir/fillers.py` | 필러 단어 목록 (언어별, 소유는 정렬 계층) |
 | `prompts/baseline_v0.yaml` | `scripts/build_fixtures.py` | 베이스라인 10문항 (동결된 "before" 자산) |
 | `prompts/opic_ih_v0.yaml` | `scripts/practice.py` | 연습 루프용 20문항 (baseline 10 + 신규 10) |
-| `rubrics/opic_ih_v1.yaml` | `src/scoring/pipeline.py:load_rubric()` | 차원별 가중치·features/judge·validity. **lo/hi는 M6 전까지 placeholder** |
+| `rubrics/opic_ih_v1.yaml` | `src/scoring/pipeline.py:load_rubric()` | 차원별 가중치·features/judge·validity. **lo/hi는 M6에서 S&I dev-P1 30명 실측치로 교체됨**(추측치 아님 — 파일 상단 주석에 갱신 이력) |
 | `rubrics/prompts/opic_content.md` | (사람이 읽는 참조용 — 실제 프롬프트 문자열은 `src/extractors/content.py`의 `ContentJudgeExtractor.SYSTEM`에 하드코딩돼 있음. 이 md와 내용이 어긋나면 md를 갱신할 것) |
+| `calibration/ridge_opic_ih_v1.json` | `src/scoring/calibrate.py:RidgeCalibrator`/`load_calibrator()` | M8에서 `scripts/train_ridge_calibrator.py`가 생성. `{dim_id: {slope, intercept, raw_range}}` — 코드가 아니라 데이터라 커밋됨 |
 
 ---
 
@@ -190,7 +204,8 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 |---|---|
 | `smoke_test.py` | M0 스모크 테스트. 샘플 wav 하나로 ASR+정렬+F0가 도는지만 확인. IR 생성기 없이 whisperx/parselmouth 직접 호출 |
 | `build_fixtures.py` | `tests/fixtures/`의 IR JSON + npz 사이드카를 (재)생성. **units_adapter나 IR 스키마를 바꾸면 이걸 다시 돌려야 함** |
-| `practice.py` | **M5 CLI 연습 루프.** `--audio <wav> --prompt_id <id>` → IR 생성 → 전체 추출기 → 채점 체인 → 리포트 출력 |
+| `practice.py` | **M5/M8 CLI 연습 루프.** `--audio <wav> --prompt_id <id>` → IR 생성 → 전체 추출기 → 채점 체인(`load_calibrator()`로 ridge 자동 적용) → 텍스트 리포트. `--html_report <경로>`로 M8 HTML 리포트도 저장 |
+| `train_ridge_calibrator.py` | M8. `si_anchor_table.py --save_cache` 결과로 차원별 ridge 계수 학습, `configs/calibration/ridge_opic_ih_v1.json` 저장. sklearn 필요(런타임 `RidgeCalibrator`는 불필요) |
 | `check_baseline.py` | (M0 이전부터 존재) 베이스라인 녹음 세션 품질 검수. `src/ir/audio_quality.py`가 이 스크립트의 SNR 계산 방식을 그대로 재사용 |
 | `spike_test_exaone_bnb.py` | 정식 코드 아님 — M3에서 EXAONE bnb 로딩이 RAM/VRAM 예산 안에 들어오는지 확인한 1회성 스크립트. `local_exaone.py`의 근거 자료로 남겨둠 |
 
@@ -205,6 +220,7 @@ CLAUDE.md §4.5의 5단계가 그대로 함수/클래스로 나뉜다:
 |---|---|
 | `src/corpus/sandi.py` | `reference-materials/`의 flist(`fileID→경로`)/STM(`fileID 채널 화자 t0 t1 <태그> 텍스트`)/marks(`제출자ID→점수`) 파서. `submission_id_from_file_id()`가 `"...-P10005"→"...-P1"` 이전까지를 제출자 ID로 뽑음 |
 | `scripts/units_f1_eval.py` | `as_unit_en_v0` 경계 vs `stms/dev-asr.stm`(시간 기반) F1. `--save_cache`/`--cache_file`로 ASR 재실행 없이 임계값 재실험 가능 |
+| `scripts/si_anchor_table.py --save_cache` | M8에서 추가 — 제출자별 평균 feature+마크를 JSON으로 저장해 `train_ridge_calibrator.py`가 ASR 재실행 없이 재사용(§5 참고) |
 | `scripts/units_f1_wordindex.py` | 같은 검증을 `annotations/dev-trans-ref.json`의 단어 단위 `speech-unit-statement` 태그로 재실행(시간 오차 배제). `units_f1_eval.py`가 만든 캐시를 그대로 읽는다 |
 | `scripts/si_anchor_table.py` | `sla-marks/dev-sla-{part}.tsv` + 제출자별 파일 평균 지표로 상관계수·lo/hi 산출. **rubric yaml을 자동 갱신하지 않음** — 결과 보고 사람이 반영 여부 판단 |
 

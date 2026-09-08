@@ -266,7 +266,10 @@ speech-assess/
       fluency/discourse만). 단, discourse_range 등 차원 점수의 **절대값은 아직 무의미**함
       (M6 전까지 루브릭 lo/hi가 placeholder) — 지금은 raw_features(원시 지표)의
       날짜별 추이를 보는 용도로 쓸 것
-- [ ] M8 이후 OPIc 재응시로 개인 성공 기준(IH) 검증
+- [ ] **M8 완료(2026-09-08)** — CLAUDE.md §7의 M0~M8 전 마일스톤 완료. OPIc 재응시로
+      개인 성공 기준(IH) 검증 가능. 단, RidgeCalibrator는 S&I dev-P1(마크 2.0~5.0) 표본만
+      학습해서 IL 수준 종합점수 절대값은 아직 못 믿음(§10) — 재응시 성적과 비교해볼 좋은
+      기회이자, 표본을 낮은 점수대까지 넓혀야 하는 이유이기도 함
 
 ## 10. 결정 로그
 
@@ -307,3 +310,7 @@ speech-assess/
 | 2026-09-08 | as_unit_en_v0에 `ALLOW_ISOLATED_FRAGMENTS` 플래그 추가(기본 True, §4.2 명세 그대로 유지) — False가 F1 소폭 개선을 보였지만 확신 부족해 기본값은 안 바꿈 | 향후 v1 재설계(전체 발화를 spaCy로 통으로 파싱해 의존구문 트리에서 직접 절 경계를 뽑는 방식)의 실험 스위치로 코드에 남겨둠. 지금 값 튜닝으로는 F1 0.7 도달 불가능하다는 게 확인됐으므로, 실제 개선은 별도 마일스톤 과제로 미룸 |
 | 2026-09-08 | M7 운율 지표 3개의 정확한 공식 확정(§7엔 이름만 있음) — f0_range_st(화자 median 기준 반음, 10-90 백분위), falling_terminal_ratio(유닛 종결부 300ms 선형회귀 기울기 부호), intensity_variability(유성구간 intensity_db 표준편차 — 레벨이 아니라 변동성 선택) | frame 인덱스→시간은 `t≈i*step`로 근사(정확한 Praat 프레임 중심 오프셋은 저장 안 함) — M1의 pitch/intensity 배열 길이 truncate 정밀도 수준과 일관됨. `ir.frames` 사이드카를 실제로 소비하는 첫 추출기 |
 | 2026-09-08 | 관찰: p_intro_01(가장 halting하다고 반복 확인된 파일)의 f0_range_st가 3건 중 최소(3.76 vs 6.29/7.53) | 정성적 판단(가장 단조롭고 위축된 발화)과 정량 지표가 일치 — M2 mlr_sec, M4 discourse 때와 같은 패턴으로 지표의 타당성이 또 한번 교차검증됨 |
+| 2026-09-08 | RidgeCalibrator 설계: 다차원 통합 회귀가 아니라 **차원별 독립 1피처 ridge**(raw_dim_score→mark_normalized) | Calibrator.apply()가 dims와 같은 키의 dict를 돌려줘야 하는 계약과 자연히 맞음. N=30에서 다차원 회귀는 과적합 위험 큼. content는 학습 데이터에 없어(SLA 마크셋에 LLM judge 안 돌림) 계수 없이 identity로 통과 — §4.3 "judge 백엔드 교체 시 보정 이월 금지"와도 일치 |
+| 2026-09-08 | 계수 파일(configs/calibration/ridge_opic_ih_v1.json)은 코드가 아니라 데이터로 git 커밋 — RidgeCalibrator는 적용만 하고 학습은 안 함(sklearn을 런타임 의존성에서 뺌) | scripts/train_ridge_calibrator.py가 오프라인으로 1회 학습. 결과: discourse_range r=+0.568(개별 feature 상관보다 높음 — 두 feature 결합이 더 나은 예측자), fluency r=+0.078(약함, filler_per_min의 낮은 상관에 희석됨). 종합(가중평균) r=+0.560, n=30 |
+| 2026-09-08 | RidgeCalibrator 한계 실측 확인: raw_range 기반 외삽 경고로는 "학습 집단에 없던 하위 모집단"(우리 IL baseline < S&I dev-P1 최저 마크 2.0) 문제를 못 잡음 | normalize()가 원점수를 이미 [0,1]로 클램프해서 범위 체크가 사실상 상시 통과함(실측: raw_range가 우연히 [0,1] 전체를 덮음). IL 수준 화자의 종합점수 절대값은 표본을 낮은 점수대까지 넓히기 전엔 신뢰하지 말 것 — RidgeCalibrator/practice.py docstring에 명시 |
+| 2026-09-08 | M8 리포트 UI: `src/report/html_report.py` — 외부 CDN 없는 단일 정적 HTML(인라인 CSS), `practice.py --html_report` | CLAUDE.md §5가 처음부터 비워뒀던 `src/report/` 자리를 채움. Artifact가 아니라 로컬 프로젝트 파일로 구현(claude.ai 세션 산출물이 아니라 앱 자체 기능이라서) |

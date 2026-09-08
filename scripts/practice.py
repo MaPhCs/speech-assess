@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""M5 CLI 연습 루프 — 녹음→채점→피드백 1사이클 (CLAUDE.md §7 M5).
+"""M5 CLI 연습 루프 — 녹음→채점→피드백 1사이클 (CLAUDE.md §7 M5/M8).
 
 사용:
     python scripts/practice.py --audio my_response.wav --prompt_id p_narr_04
@@ -8,6 +8,16 @@
     --prompt_set   configs/prompts/<이름>.yaml (기본 opic_ih_v0)
     --no_content   content(LLM judge) 차원 생략 — API 키 없이 fluency/discourse만 확인
     --roomtone     조용한 방 녹음(있으면 더 정확한 SNR). 없으면 응답 자체에서 근사.
+    --html_report  이 경로에 사람이 보기 좋은 HTML 리포트도 저장 (M8, src/report/html_report.py)
+
+보정(calibrator)은 `src/scoring/calibrate.py:load_calibrator()`가 고른다 —
+configs/calibration/ridge_opic_ih_v1.json이 있으면 RidgeCalibrator, 없으면 Identity.
+**주의(M8, 2026-09-08 확인)**: 지금 학습된 ridge는 S&I dev-P1 표본(마크 2.0~5.0)만 봤다 —
+그보다 낮은 화자(예: 우리 IL 수준 baseline)는 학습 집단에 아예 없던 하위 모집단이라
+회귀선을 외삽하는 셈이다. normalize()가 원점수를 [0,1]로 클램프해버려서 이건
+RidgeCalibrator의 범위 경고(stderr)로는 안 잡힌다(직접 확인함) — 경고가 없어도
+IL 수준 화자의 종합 점수 절대값은 곧이곧대로 믿지 말 것 (src/scoring/calibrate.py의
+RidgeCalibrator docstring 참고).
 
 speaker_ref는 이 응답 하나만으로 self_session을 계산한다(§10 콜드스타트 규칙의 단순화 —
 세션 전체를 모아 계산하는 완전한 버전과 data/profiles/ 영속 저장은 M5 범위 밖으로 미룸,
@@ -30,6 +40,8 @@ from src.ir.generator import GeneratorPaths, generate_ir  # noqa: E402
 from src.ir.schema import PromptBlock  # noqa: E402
 from src.ir.speaker_profile import compute_self_session_speaker_ref  # noqa: E402
 from src.llm.factory import load_llm_backend  # noqa: E402
+from src.report.html_report import write_html_report  # noqa: E402
+from src.scoring.calibrate import load_calibrator  # noqa: E402
 from src.scoring.pipeline import score_response  # noqa: E402
 
 
@@ -60,7 +72,7 @@ def print_report(report: dict) -> None:
     for k, v in sorted(report["raw_features"].items()):
         print(f"  {k:32s} {v:.3f}")
 
-    print("\n[차원 점수] (0~1, identity 보정 — M6 전까지는 절대값보다 상대 변화를 볼 것)")
+    print(f"\n[차원 점수] (0~1, 보정={report['provenance']['calibrator']})")
     for dim_id, score in report["dims_calibrated"].items():
         print(f"  {dim_id:20s} {score:.3f}")
     if report["missing_dims"]:
@@ -78,6 +90,7 @@ def main() -> None:
     ap.add_argument("--prompt_set", default="opic_ih_v0")
     ap.add_argument("--roomtone", type=Path, default=None)
     ap.add_argument("--no_content", action="store_true")
+    ap.add_argument("--html_report", type=Path, default=None)
     args = ap.parse_args()
 
     prompt = load_prompt(args.prompt_set, args.prompt_id)
@@ -120,8 +133,12 @@ def main() -> None:
         except RuntimeError as e:
             print(f"(content judge 생략 — LLM 백엔드 준비 실패: {e})")
 
-    report = score_response(ir, llm_backend=llm_backend)
+    report = score_response(ir, llm_backend=llm_backend, calibrator=load_calibrator())
     print_report(report)
+
+    if args.html_report:
+        write_html_report(report, args.html_report)
+        print(f"\nHTML 리포트 저장됨: {args.html_report}")
 
 
 if __name__ == "__main__":

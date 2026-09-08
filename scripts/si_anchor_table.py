@@ -12,6 +12,7 @@ SLA 마크는 제출자(submission) 단위 — 한 제출자가 여러 파일(pa
     python scripts/si_anchor_table.py --part P1 --n_submissions 30 --seed 42
 """
 import argparse
+import json
 import statistics
 import sys
 from pathlib import Path
@@ -98,6 +99,8 @@ def main():
     ap.add_argument("--part", default="P1")
     ap.add_argument("--n_submissions", type=int, default=30)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--save_cache", type=Path, default=None,
+                     help="제출자별 평균 지표+마크를 여기에 저장 (M8 ridge 학습 등 재사용용)")
     args = ap.parse_args()
 
     marks = parse_marks(REF_DIR / "sla-marks" / f"dev-sla-{args.part}.tsv")
@@ -143,6 +146,11 @@ def main():
         xs = [feats[f] for _, _, feats in rows]
         ys = [mark for _, mark, _ in rows]
         print(f"  {f:28s} r={pearson(xs, ys):+.3f}")
+
+    if args.save_cache:
+        cache_data = [{"submission_id": sid, "mark": mark, "features": feats} for sid, mark, feats in rows]
+        args.save_cache.write_text(json.dumps(cache_data, indent=2))
+        print(f"\n캐시 저장됨: {args.save_cache} ({len(cache_data)}명, 재실행 없이 재사용 가능)")
 
     third = max(1, len(rows) // 3)
     low_group = rows[:third]

@@ -1,0 +1,21 @@
+{
+  "provenance": "ridge@si2025-dev-P1,n=30,r=0.56",
+  "dimensions": {
+    "discourse_range": {
+      "slope": 0.15771497275785828,
+      "intercept": 0.5521931463008083,
+      "raw_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "fluency": {
+      "slope": 0.022556330801993586,
+      "intercept": 0.616578199815297,
+      "raw_range": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}
