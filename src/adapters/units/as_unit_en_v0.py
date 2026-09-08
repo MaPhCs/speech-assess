@@ -40,6 +40,10 @@ CLAUSE_DEPS = {"ROOT", "advcl", "ccomp", "relcl", "conj"}
 FUTURE_MODALS = {"will", "shall"}
 BE_LEMMAS = {"be", "am", "is", "are", "was", "were", "being", "been"}
 
+# M6 F1 실험용 스위치(2026-09-08) — 기본은 §4.2 명세 그대로 True.
+# scripts/units_f1_wordindex.py가 이 플래그를 False로 바꿔가며 재측정한다.
+ALLOW_ISOLATED_FRAGMENTS = True
+
 
 @lru_cache(maxsize=1)
 def _nlp():
@@ -146,7 +150,7 @@ def segment(tokens: tuple[Token, ...], pauses: tuple[Pause, ...]) -> list[Unit]:
         text = " ".join(t.text for t in span if t.i not in filler_idx)
         clauses, tenses = _analyze_text(text)
 
-        isolated = (
+        isolated = ALLOW_ISOLATED_FRAGMENTS and (
             seg.pause_before is not None
             and seg.pause_before.dur >= STRONG_PAUSE_SEC
             and seg.pause_after is not None

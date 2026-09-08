@@ -1,7 +1,14 @@
 # opic_ih_v1 루브릭 (CLAUDE.md §4.4 예시를 그대로 실제 파일로 만든 것).
 #
-# lo/hi는 추측치다 — M6에서 S&I 점수대 분포의 백분위로 교체하는 게 목적이다(§4.4).
-# 지금 여기서 실측(fixture 3건)에 맞춰 조정하지 않는다 — 그건 M6의 일이지 M5의 일이 아니다.
+# lo/hi 갱신 이력:
+#   - 2026-09-01(초안): 추측치 (lo=1.0/2.4, 0.33/1.0, 2.0/7.0, 2.0/14.0)
+#   - 2026-09-08(M6): S&I dev-sla-P1 30명 계통표집(마크 2.0~5.0) 실측으로 교체.
+#     방법: si_anchor_table.py — 마크 하위 10명 평균 vs 상위 10명 평균.
+#     상관계수(Pearson r vs mark): tense_coverage +0.436, clauses_per_unit +0.353,
+#     mlr_sec +0.197, filler_per_min -0.050(거의 무신호).
+#     주의: N=30이라 잡음이 큼(특히 filler_per_min은 상관이 거의 없어 lo/hi 자체가
+#     신뢰도 낮음 — Whisper가 disfluency를 잘 안 옮겨적는 경향과 결합된 것으로 추정).
+#     표본을 늘리면(80~100명) 재검토할 것.
 
 rubric_id: opic_ih_v1
 lang: en
@@ -9,14 +16,14 @@ dimensions:
   - id: discourse_range
     weight: 0.35
     features:
-      - {name: discourse.clauses_per_unit, dir: up, lo: 1.0, hi: 2.4}
-      - {name: discourse.tense_coverage, dir: up, lo: 0.33, hi: 1.0}
+      - {name: discourse.clauses_per_unit, dir: up, lo: 0.805, hi: 0.947}
+      - {name: discourse.tense_coverage, dir: up, lo: 0.326, hi: 0.417}
 
   - id: fluency
     weight: 0.30
     features:
-      - {name: fluency.mlr_sec, dir: up, lo: 2.0, hi: 7.0}
-      - {name: fluency.filler_per_min, dir: down, lo: 2.0, hi: 14.0}
+      - {name: fluency.mlr_sec, dir: up, lo: 1.492, hi: 1.663}
+      - {name: fluency.filler_per_min, dir: down, lo: 0.787, hi: 1.535}
 
   - id: content
     weight: 0.35
