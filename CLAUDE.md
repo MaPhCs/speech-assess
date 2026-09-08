@@ -187,6 +187,7 @@ speech-assess/
 ├── CLAUDE.md                  # 본 문서
 ├── HANDOFF.md                 # 세션 간 인계 상태 보고 (계약 아님, 충돌 시 본 문서 우선)
 ├── docs/IR-spec-v1.0.md
+│   └── architecture.md        # 구현 기준 전체 구조 참조 (왜가 아니라 어디에 뭐가 있는지)
 ├── .env                        # API 키 실값 (gitignore, 사용자가 채워 넣음)
 ├── .env.example                 # .env 템플릿 (git 추적)
 ├── configs/
@@ -259,7 +260,12 @@ speech-assess/
       (`~/sandi_workspace/`, 2026-09-04 확인)
 - [x] **베이스라인 녹음** (2026-09-04 완료·동결): IH형 문항 10개, `data/baseline/baseline_2026-09-04/`
       — 다시 못 만드는 before 데이터. 검수 결과·주의사항은 `HANDOFF.md` §1 참조
-- [ ] M5 완료 후 매일 연습 루프 사용 시작
+- [ ] **M5 완료(2026-09-08)** — `scripts/practice.py`로 매일 연습 루프 사용 시작 가능.
+      사용법: `python scripts/practice.py --audio <녹음.wav> --prompt_id <configs/prompts/opic_ih_v0.yaml의 id>`
+      (선택: `--roomtone <조용한방.wav>`로 SNR 정확도 개선, `--no_content`로 API 호출 없이
+      fluency/discourse만). 단, discourse_range 등 차원 점수의 **절대값은 아직 무의미**함
+      (M6 전까지 루브릭 lo/hi가 placeholder) — 지금은 raw_features(원시 지표)의
+      날짜별 추이를 보는 용도로 쓸 것
 - [ ] M8 이후 OPIc 재응시로 개인 성공 기준(IH) 검증
 
 ## 10. 결정 로그
